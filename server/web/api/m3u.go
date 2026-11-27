@@ -208,26 +208,42 @@ func getM3uList(tor *state.TorrentStatus, host string, fromLast bool, startIndex
 			from = pos
 		}
 	}
+	// Video gets short "S02E03 · Show" titles instead of raw release names; audio keeps its
+	// file name (track numbers are not episodes).
+	var videoPaths []string
+	for _, f := range tor.FileStats {
+		if utils.GetMimeType(f.Path) == "video/*" {
+			videoPaths = append(videoPaths, f.Path)
+		}
+	}
+	videoTitles := utils.EpisodeTitles(videoPaths)
+	video := 0
 	for i, f := range tor.FileStats {
+		mime := utils.GetMimeType(f.Path)
+		if mime == "*/*" {
+			continue
+		}
+		title := filepath.Base(f.Path)
+		if title == "" {
+			title = f.Path
+		}
+		if mime == "video/*" {
+			title = videoTitles[video]
+			video++
+		}
 		if i >= from {
-			if utils.GetMimeType(f.Path) != "*/*" {
-				fn := filepath.Base(f.Path)
-				if fn == "" {
-					fn = f.Path
+			m3u += "#EXTINF:0," + title + "\n"
+			fileNamesakes := findFileNamesakes(tor.FileStats, f) // find external media with same name (audio/subtiles tracks)
+			if fileNamesakes != nil {
+				m3u += "#EXTVLCOPT:input-slave="         // include VLC option for external media
+				for _, namesake := range fileNamesakes { // include play-links to external media, with # splitter
+					sname := filepath.Base(namesake.Path)
+					m3u += host + "/stream/" + url.PathEscape(sname) + "?link=" + tor.Hash + "&index=" + fmt.Sprint(namesake.Id) + "&play#"
 				}
-				m3u += "#EXTINF:0," + fn + "\n"
-				fileNamesakes := findFileNamesakes(tor.FileStats, f) // find external media with same name (audio/subtiles tracks)
-				if fileNamesakes != nil {
-					m3u += "#EXTVLCOPT:input-slave="         // include VLC option for external media
-					for _, namesake := range fileNamesakes { // include play-links to external media, with # splitter
-						sname := filepath.Base(namesake.Path)
-						m3u += host + "/stream/" + url.PathEscape(sname) + "?link=" + tor.Hash + "&index=" + fmt.Sprint(namesake.Id) + "&play#"
-					}
-					m3u += "\n"
-				}
-				name := filepath.Base(f.Path)
-				m3u += host + "/stream/" + url.PathEscape(name) + "?link=" + tor.Hash + "&index=" + fmt.Sprint(f.Id) + "&play\n"
+				m3u += "\n"
 			}
+			name := filepath.Base(f.Path)
+			m3u += host + "/stream/" + url.PathEscape(name) + "?link=" + tor.Hash + "&index=" + fmt.Sprint(f.Id) + "&play\n"
 		}
 	}
 	return m3u
