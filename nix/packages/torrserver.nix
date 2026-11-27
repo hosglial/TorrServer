@@ -72,7 +72,7 @@ pkgs.stdenv.mkDerivation rec {
     cd ..
 
     cd server
-    swag init -g web/server.go --parseDependency --parseInternal --parseDepth 5
+    swag init -g web/server.go --parseInternal --parseDepth 5
     cd ..
 
     mkdir -p server/vendor
@@ -81,7 +81,7 @@ pkgs.stdenv.mkDerivation rec {
 
     cd server
     mkdir -p ../dist
-    GOOS=linux GOARCH=amd64 go build \
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
       -ldflags="-s -w -checklinkname=0" \
       -tags=nosqlite \
       -trimpath \

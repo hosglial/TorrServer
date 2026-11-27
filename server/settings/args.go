@@ -2,7 +2,7 @@ package settings
 
 type ExecArgs struct {
 	Port        string
-	IP          string
+	IPs         []string
 	Ssl         bool
 	SslPort     string
 	SslCert     string
@@ -26,6 +26,8 @@ type ExecArgs struct {
 	ProxyURL    string
 	ProxyMode   string
 	ForceHTTPS  bool
+	HTTPMedia   bool
+	HTTPSOnly   bool
 }
 
 var Args *ExecArgs

@@ -5,6 +5,10 @@
 *.so
 *.dylib
 
+# Torrserver running binary configs
+config.db
+settings.json
+
 # Mac suff
 .DS_Store
 
@@ -36,3 +40,7 @@ toolchains/
 /toolchain/
 /server/web/pages/template/pages/msx
 
+# Include bundled GStreamer runtimes
+!/server/gstreamer/gst-libs/
+!/server/gstreamer/gst-libs/**/
+!/server/gstreamer/gst-libs/**

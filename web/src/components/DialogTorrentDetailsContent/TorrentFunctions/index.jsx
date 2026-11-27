@@ -5,6 +5,7 @@ import { CopyToClipboard } from 'react-copy-to-clipboard'
 import { Button } from '@material-ui/core'
 import ptt from 'parse-torrent-title'
 import { useTranslation } from 'react-i18next'
+import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
 
 import { SmallLabel, MainSectionButtonGroup } from './style'
 import { SectionSubName } from '../style'
@@ -12,6 +13,7 @@ import { SectionSubName } from '../style'
 const TorrentFunctions = memo(
   ({ hash, viewedFileList, playableFileList, name, title, setViewedFileList }) => {
     const { t } = useTranslation()
+    const mediaBase = useExternalMediaBase()
     const latestViewedFileId = viewedFileList?.[viewedFileList?.length - 1]
     const latestViewedFile = playableFileList?.find(({ id }) => id === latestViewedFileId)?.path
     const isOnlyOnePlayableFile = playableFileList?.length === 1
@@ -26,10 +28,11 @@ const TorrentFunctions = memo(
     const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
     const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream
     const isMac = !isIOS && /Macintosh|Mac OS X/.test(ua)
+    const absolutePlaylistLink = externalLink(fullPlaylistLink, mediaBase).href
     const playerLink = isIOS
-      ? `vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(fullPlaylistLink)}`
+      ? `vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(absolutePlaylistLink)}`
       : isMac
-      ? `iina://weblink?url=${encodeURIComponent(fullPlaylistLink)}`
+      ? `iina://weblink?url=${encodeURIComponent(absolutePlaylistLink)}`
       : null
 
     return (
