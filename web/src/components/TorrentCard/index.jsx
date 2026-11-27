@@ -435,7 +435,16 @@ const Torrent = ({ torrent }) => {
             </StyledButton>
           )}
 
-          {singlePlayer && !unsupportedPlayers[singlePlayer.key] ? (
+          {isIOS ? (
+            <StyledButton
+              onClick={() => {
+                window.location.href = playerLink
+              }}
+            >
+              <LaunchIcon />
+              <span>{t('OpenInPlayer')}</span>
+            </StyledButton>
+          ) : singlePlayer && !unsupportedPlayers[singlePlayer.key] ? (
             singlePlayer.hls ? (
               <>
                 <StyledButton
