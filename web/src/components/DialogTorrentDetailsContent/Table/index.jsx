@@ -2,6 +2,8 @@ import { streamHost } from 'utils/Hosts'
 import isEqual from 'lodash/isEqual'
 import { humanizeSize, detectStandaloneApp, isMacOS, isAppleDevice } from 'utils/Utils'
 import ptt from 'parse-torrent-title'
+
+import { episodeTitle, getEpisodes } from '../TorrentFunctions/episodes'
 import { Button } from '@material-ui/core'
 import CopyToClipboard from 'react-copy-to-clipboard'
 import { useTranslation } from 'react-i18next'
@@ -50,12 +52,9 @@ const Table = memo(
     const markPlayerUnsupported = key => {
       setUnsupportedPlayers(current => ({ ...current, [key]: true }))
     }
-    const fileHasEpisodeText = !!playableFileList?.find(({ path }) => ptt.parse(path).episode)
-    const fileHasSeasonText = !!playableFileList?.find(({ path }) => ptt.parse(path).season)
+    // watching order, "S02E03 · Show" titles: the same names the playlist gives VLC
+    const files = getEpisodes(playableFileList, { includeSamples: true })
     const fileHasResolutionText = !!playableFileList?.find(({ path }) => ptt.parse(path).resolution)
-
-    // if files in list is more then 1 and no season text detected by ptt.parse, show full name
-    const shouldDisplayFullFileName = playableFileList?.length > 1 && !fileHasEpisodeText
 
     const isVlcUsed = JSON.parse(localStorage.getItem('isVlcUsed')) ?? false
     const isInfuseUsed = JSON.parse(localStorage.getItem('isInfuseUsed')) ?? false
@@ -77,8 +76,6 @@ const Table = memo(
             <tr>
               <th style={{ width: '0' }}>{t('Viewed')}</th>
               <th>{t('Name')}</th>
-              {fileHasSeasonText && seasonAmount?.length === 1 && <th style={{ width: '0' }}>{t('Season')}</th>}
-              {fileHasEpisodeText && <th style={{ width: '0' }}>{t('Episode')}</th>}
               {fileHasResolutionText && <th style={{ width: '0' }}>{t('Resolution')}</th>}
               <th style={{ width: '100px' }}>{t('Size')}</th>
               <th style={{ width: '400px' }}>{t('Actions')}</th>
@@ -86,8 +83,10 @@ const Table = memo(
           </thead>
 
           <tbody>
-            {playableFileList.map(({ id, path, length }) => {
-              const { title, resolution, episode, season } = ptt.parse(path)
+            {files.map(file => {
+              const { id, path, length, season } = file
+              const title = episodeTitle(file)
+              const { resolution } = ptt.parse(path)
               const isViewed = viewedFileList?.includes(id)
               const link = getFileLink(path, id)
               const player = getPlayer(path, id)
@@ -101,9 +100,9 @@ const Table = memo(
                 (season === selectedSeason || !seasonAmount?.length) && (
                   <tr key={id} className={isViewed ? 'viewed-file-row' : null}>
                     <td data-label='viewed' aria-label='viewed' className={isViewed ? 'viewed-file-indicator' : null} />
-                    <td data-label='name'>{shouldDisplayFullFileName ? path : title}</td>
-                    {fileHasSeasonText && seasonAmount?.length === 1 && <td data-label='season'>{season}</td>}
-                    {fileHasEpisodeText && <td data-label='episode'>{episode}</td>}
+                    <td data-label='name' title={path}>
+                      {title}
+                    </td>
                     {fileHasResolutionText && <td data-label='resolution'>{resolution}</td>}
                     <td data-label='size'>{humanizeSize(length)}</td>
                     <td>
@@ -179,8 +178,10 @@ const Table = memo(
         </TableStyle>
 
         <ShortTableWrapper>
-          {playableFileList.map(({ id, path, length }) => {
-            const { title, resolution, episode, season } = ptt.parse(path)
+          {files.map(file => {
+            const { id, path, length, season } = file
+            const title = episodeTitle(file)
+            const { resolution } = ptt.parse(path)
             const isViewed = viewedFileList?.includes(id)
             const link = getFileLink(path, id)
             const player = getPlayer(path, id)
@@ -193,7 +194,9 @@ const Table = memo(
             return (
               (season === selectedSeason || !seasonAmount?.length) && (
                 <ShortTable key={id} isViewed={isViewed}>
-                  <div className='short-table-name'>{shouldDisplayFullFileName ? path : title}</div>
+                  <div className='short-table-name' title={path}>
+                    {title}
+                  </div>
                   <div className='short-table-data'>
                     {isViewed && (
                       <div className='short-table-field'>
@@ -201,18 +204,6 @@ const Table = memo(
                         <div className='short-table-field-value'>
                           <div className='short-table-viewed-indicator' />
                         </div>
-                      </div>
-                    )}
-                    {fileHasSeasonText && seasonAmount?.length === 1 && (
-                      <div className='short-table-field'>
-                        <div className='short-table-field-name'>{t('Season')}</div>
-                        <div className='short-table-field-value'>{season}</div>
-                      </div>
-                    )}
-                    {fileHasEpisodeText && (
-                      <div className='short-table-field'>
-                        <div className='short-table-field-name'>{t('Episode')}</div>
-                        <div className='short-table-field-value'>{episode}</div>
                       </div>
                     )}
                     {fileHasResolutionText && (

@@ -1,19 +1,14 @@
 import { IconButton } from '@material-ui/core'
-import { rgba } from 'polished'
 import { standaloneMedia } from 'style/standaloneMedia'
 import styled, { css } from 'styled-components'
 
 import { pwaFooterHeight } from './PWAFooter/style'
 
 export const AppWrapper = styled.div`
-  ${({
-    isDrawerOpen,
-    theme: {
-      app: { appSecondaryColor },
-    },
-  }) => css`
+  ${({ isDrawerOpen, theme: { ui } }) => css`
     height: 100%;
-    background: ${rgba(appSecondaryColor, 0.8)};
+    background: ${ui.bg};
+    color: ${ui.text};
     display: grid;
     grid-template-columns: ${isDrawerOpen ? '240px' : '60px'} 1fr;
     grid-template-rows: 60px 1fr;
@@ -50,17 +45,34 @@ export const CenteredGrid = styled.div`
 `
 
 export const AppHeader = styled.div`
-  ${({ theme: { primary } }) => css`
-    background: ${primary};
-    color: #fff;
+  ${({ theme: { ui } }) => css`
+    background: ${ui.bg};
+    color: ${ui.text};
     grid-area: head;
     display: grid;
     grid-auto-flow: column;
     align-items: center;
     grid-template-columns: repeat(2, max-content) 1fr;
-    box-shadow: 0px 2px 4px -1px rgb(0 0 0 / 20%), 0px 4px 5px 0px rgb(0 0 0 / 14%), 0px 1px 10px 0px rgb(0 0 0 / 12%);
+    border-bottom: 1px solid ${ui.border};
     padding: 0 16px;
     z-index: 3;
+
+    .app-title {
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: -0.2px;
+    }
+
+    .app-version {
+      margin-left: 8px;
+      font-size: 12px;
+      color: ${ui.muted};
+      font-weight: 400;
+
+      @media (max-width: 500px) {
+        display: none;
+      }
+    }
 
     ${standaloneMedia(css`
       grid-template-columns: max-content 1fr;
@@ -74,13 +86,14 @@ export const AppSidebarStyle = styled.div`
   ${({
     isDrawerOpen,
     theme: {
-      app: { appSecondaryColor, sidebarBGColor, sidebarFillColor },
+      ui,
+      app: { sidebarBGColor, sidebarFillColor },
     },
   }) => css`
     grid-area: side;
     z-index: 2;
     overflow-x: hidden;
-    border-right: 1px solid ${rgba(appSecondaryColor, 0.12)};
+    border-right: 1px solid ${ui.border};
     background: ${sidebarBGColor};
     color: ${sidebarFillColor};
     white-space: nowrap;
@@ -95,7 +108,15 @@ export const AppSidebarStyle = styled.div`
     }
 
     svg {
+      fill: ${ui.muted};
+    }
+
+    .MuiListItem-button:hover svg {
       fill: ${sidebarFillColor};
+    }
+
+    .MuiDivider-root {
+      background: ${ui.border};
     }
 
     @media (max-width: 700px) {
@@ -116,26 +137,12 @@ export const AppSidebarStyle = styled.div`
 `
 export const TorrentListWrapper = styled.div`
   grid-area: content;
-  padding: 20px;
+  padding: 20px 24px 32px;
   overflow: auto;
-
-  display: grid;
-  place-content: start;
-  grid-template-columns: repeat(auto-fit, minmax(450px, 570px));
-  gap: 20px;
-
-  @media (max-width: 1260px), (max-height: 500px) {
-    padding: 10px;
-    gap: 15px;
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  @media (max-width: 1100px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  min-width: 0;
 
   @media (max-width: 700px) {
-    grid-template-columns: 1fr;
+    padding: 12px 14px 24px;
   }
 
   ${standaloneMedia(css`
@@ -144,30 +151,41 @@ export const TorrentListWrapper = styled.div`
   `)}
 `
 
+export const TorrentGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 24px 18px;
+  align-items: start;
+
+  @media (max-width: 700px) {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 18px 12px;
+  }
+`
+
 export const HeaderToggle = styled.div`
-  ${({
-    theme: {
-      app: { headerToggleColor },
-    },
-  }) => css`
+  ${({ theme: { ui } }) => css`
     cursor: pointer;
-    border-radius: 50%;
-    background: ${headerToggleColor};
-    height: 35px;
-    width: 35px;
-    transition: all 0.2s;
+    border-radius: 10px;
+    background: transparent;
+    height: 36px;
+    min-width: 36px;
+    padding: 0 6px;
+    transition: background 0.15s;
     font-weight: 600;
+    font-size: 13px;
     display: grid;
     place-items: center;
-    color: #fff;
+    color: ${ui.muted};
 
     :hover {
-      background: ${rgba(headerToggleColor, 0.7)};
+      background: ${ui.surface2};
+      color: ${ui.text};
     }
 
     @media (max-width: 700px) {
-      height: 28px;
-      width: 28px;
+      height: 32px;
+      min-width: 32px;
       font-size: 12px;
 
       svg {
@@ -198,4 +216,46 @@ export const StyledIconButton = styled(IconButton)`
   ${standaloneMedia(css`
     display: none;
   `)}
+`
+
+export const HeaderAddButton = styled.button`
+  ${({ theme: { ui } }) => css`
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px 0 10px;
+    border: none;
+    border-radius: 10px;
+    background: ${ui.accent};
+    color: ${ui.onAccent};
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    :hover {
+      background: ${ui.accentHover};
+    }
+
+    :disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    @media (max-width: 500px) {
+      padding: 0;
+      width: 36px;
+      justify-content: center;
+
+      span {
+        display: none;
+      }
+    }
+  `}
 `

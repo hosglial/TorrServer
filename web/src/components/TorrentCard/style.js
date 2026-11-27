@@ -1,231 +1,200 @@
 import styled, { css } from 'styled-components'
 
 export const TorrentCard = styled.div`
-  ${({
-    theme: {
-      torrentCard: { cardPrimaryColor },
-    },
-  }) => css`
-    border-radius: 5px;
-    content-visibility: auto;
-    contain-intrinsic-height: auto 180px;
-    display: grid;
-    grid-template-columns: 120px 260px 1fr;
-    grid-template-rows: 180px;
-    grid-template-areas: 'poster description buttons';
-    gap: 10px;
-    padding: 10px;
-    background: ${cardPrimaryColor};
-    box-shadow: 0px 2px 4px -1px rgb(0 0 0 / 20%), 0px 4px 5px 0px rgb(0 0 0 / 14%), 0px 1px 10px 0px rgb(0 0 0 / 12%);
-
-    @media (max-width: 1260px), (max-height: 500px) {
-      grid-template-areas:
-        'poster description'
-        'buttons buttons';
-
-      grid-template-columns: 70px 1fr;
-      grid-template-rows: 110px max-content;
-      contain-intrinsic-height: auto 150px;
-    }
-
-    @media (max-width: 770px) {
-      grid-template-columns: 60px 1fr;
-      grid-template-rows: 90px max-content;
-      contain-intrinsic-height: auto 130px;
-    }
-  `}
-`
-
-export const TorrentCardPoster = styled.div`
-  grid-area: poster;
-  border-radius: 5px;
-  overflow: hidden;
-  text-align: center;
-  cursor: pointer;
-  transition: 0.2s;
-  position: relative;
-
-  :hover {
-    filter: brightness(0.7);
-  }
-
-  ${({
-    isPoster,
-    theme: {
-      torrentCard: { cardSecondaryColor, accentCardColor },
-    },
-  }) =>
-    isPoster
-      ? css`
-          img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 5px;
-          }
-        `
-      : css`
-          display: grid;
-          place-items: center;
-          background: ${cardSecondaryColor};
-          border: 1px solid ${accentCardColor};
-
-          svg {
-            transform: translateY(-3px);
-          }
-        `};
-
-  @media (max-width: 1260px), (max-height: 500px) {
-    svg {
-      width: 50%;
-    }
-  }
+  content-visibility: auto;
+  contain-intrinsic-height: auto 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 `
 
 export const TorrentCardButtons = styled.div`
-  grid-area: buttons;
-  display: grid;
-  gap: 10px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 36px 8px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.45) 60%, rgba(0, 0, 0, 0));
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 
-  @media (max-width: 1260px), (max-height: 500px) {
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  > * {
+    pointer-events: auto;
   }
 
-  @media (max-width: 340px) {
-    gap: 5px;
+  @media (hover: hover) and (pointer: fine) {
+    opacity: 0;
+    transform: translateY(6px);
   }
 `
-export const TorrentCardDescription = styled.div`
-  ${({
-    theme: {
-      torrentCard: { cardSecondaryColor, accentCardColor },
-    },
-  }) => css`
-    grid-area: description;
-    background: ${cardSecondaryColor};
-    border-radius: 5px;
-    padding: 5px;
-    display: grid;
-    grid-template-rows: 55% 1fr;
-    gap: 10px;
 
-    @media (max-width: 770px) {
-      grid-template-rows: 60% 1fr;
-      gap: 3px;
+export const TorrentCardPoster = styled.div`
+  ${({ isPoster, theme: { ui } }) => css`
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: ${ui.surface2};
+    box-shadow: 0 0 0 1px ${ui.border};
+
+    .poster-hit {
+      all: unset;
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      display: block;
+
+      :focus-visible {
+        outline: 2px solid ${ui.accent};
+        outline-offset: -2px;
+        border-radius: 10px;
+      }
     }
 
-    .description-title-wrapper {
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .poster-placeholder {
+      position: absolute;
+      inset: 0;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+      background: hsla(var(--placeholder-hue), 45%, 50%, 0.16);
+      color: hsl(var(--placeholder-hue), 45%, ${ui.placeholderLightness});
+      text-align: center;
     }
 
-    // .description-title-wrapper > .description-section-name {
-    //   display: flex;
-    //   flex-wrap: nowrap;
-    //   justify-content: space-between;
-    //   self-align: end;
-    // }
-
-    // .description-category-wrapper {
-    //   display: inline-flex;
-    //   color: #1a1a1a;
-    // }
-
-    .description-section-name {
-      text-transform: uppercase;
-      font-size: 10px;
+    .poster-placeholder-letter {
+      font-size: 56px;
       font-weight: 600;
-      letter-spacing: 0.4px;
-      color: ${accentCardColor};
+      line-height: 1;
+      opacity: 0.9;
+    }
 
-      @media (max-width: 770px) {
-        font-size: 0.5rem;
-        line-height: 10px;
+    .poster-placeholder-title {
+      color: ${ui.muted};
+      font-size: 12px;
+      line-height: 1.3;
+      font-weight: 500;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      :hover,
+      :focus-within {
+        ${TorrentCardButtons} {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      :hover img {
+        transform: scale(1.03);
       }
     }
 
-    .description-status-wrapper {
-      display: inline-block;
-      height: 8px;
-      margin-inline-end: 4px;
-      vertical-align: baseline;
-    }
+    ${!isPoster &&
+    css`
+      background: ${ui.surface};
+    `}
+  `}
+`
+
+export const TorrentCardDescription = styled.div`
+  ${({ theme: { ui } }) => css`
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 2px;
+    min-width: 0;
 
     .description-torrent-title {
+      all: unset;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: ${ui.text};
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      word-break: break-all;
-    }
 
-    .description-statistics-wrapper {
-      display: grid;
-      grid-template-columns: 80px 80px 1fr;
-      align-self: end;
-
-      @media (max-width: 1260px), (max-height: 500px) {
-        grid-template-columns: 70px 70px 1fr;
+      :hover {
+        color: ${ui.accent};
       }
 
-      @media (max-width: 770px) {
-        grid-template-columns: 65px 65px 1fr;
-      }
-
-      @media (max-width: 700px) {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
+      :focus-visible {
+        outline: 2px solid ${ui.accent};
+        outline-offset: 2px;
+        border-radius: 4px;
       }
     }
 
-    .description-statistics-element-wrapper {
-    }
-
-    .description-statistics-element-value {
-      margin-bottom: 10px;
-      margin-left: 0;
-
-      @media (max-width: 1260px), (max-height: 500px) {
-        font-size: 0.7rem;
-        margin-bottom: 0;
-        margin-left: 0;
-      }
-    }
-
-    .description-torrent-title,
-    .description-statistics-element-value {
-      @media (max-width: 770px) {
-        font-size: 0.6rem;
-      }
-
-      @media (max-width: 410px) {
-        font-size: 9px;
-      }
+    .description-meta {
+      font-size: 12px;
+      color: ${ui.muted};
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   `}
 `
 
+// Primary action on the poster overlay (also used as the VideoPlayer trigger).
 export const StyledButton = styled.button`
-  ${({
-    theme: {
-      torrentCard: { buttonBGColor, accentCardColor },
-    },
-  }) => css`
-    border-radius: 5px;
+  ${({ theme: { ui } }) => css`
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    border-radius: 999px;
     border: none;
     cursor: pointer;
-    transition: 0.2s;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    text-transform: uppercase;
-    background: ${buttonBGColor};
-    color: #fff;
-    font-size: 0.9rem;
-    letter-spacing: 0.009em;
-    padding: 0 12px;
+    justify-content: center;
+    gap: 4px;
+    padding: 0 12px 0 8px;
+    background: ${ui.accent};
+    color: ${ui.onAccent};
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s;
+
     svg {
       width: 20px;
+      height: 20px;
+      flex: none;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     :hover {
-      background: ${accentCardColor};
+      background: ${ui.accentHover};
     }
 
     :disabled {
@@ -233,41 +202,47 @@ export const StyledButton = styled.button`
       opacity: 0.75;
     }
 
-    > :first-child {
-      margin-right: 10px;
-    }
-
-    @media (max-width: 1260px), (max-height: 500px) {
-      padding: 7px 10px;
-      justify-content: center;
-      font-size: 0.8rem;
-
-      svg {
-        display: none;
-      }
-    }
-
-    @media (max-width: 770px) {
-      font-size: 0.7rem;
-    }
-
-    @media (max-width: 420px) {
-      font-size: 0.6rem;
-      padding: 7px 5px;
+    @media (max-width: 360px) {
+      padding: 0 8px;
+      font-size: 12px;
     }
   `}
 `
 
-export const StatusIndicators = styled.div`
+export const IconAction = styled.button`
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  :hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+`
+
+export const StatusIndicators = styled.span`
   ${({ color }) => css`
-    height: 8px;
-    width: 8px;
-    background-color: ${color};
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    position: relative;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    background-color: ${color};
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
   `}
 `

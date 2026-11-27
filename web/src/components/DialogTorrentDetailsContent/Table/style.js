@@ -1,23 +1,12 @@
 import styled, { css } from 'styled-components'
 
-const viewedPrimaryColor = '#858c90'
-const viewedSecondaryColor = '#8c9498'
-const viewedTertiaryColor = '#949ca0'
-const bigTableDividerColor = '#d2d2d2'
-const bigTableDefaultRowColor = '#f3f3f3'
-const bigTableViewedRowColor = '#ddd'
-
 const viewedIndicator = css`
-  ${({
-    theme: {
-      table: { defaultPrimaryColor },
-    },
-  }) => css`
+  ${({ theme: { ui } }) => css`
     :before {
       content: '';
-      width: 10px;
-      height: 10px;
-      background: ${defaultPrimaryColor};
+      width: 8px;
+      height: 8px;
+      background: ${ui.accent};
       border-radius: 50%;
       position: absolute;
       top: 50%;
@@ -27,48 +16,52 @@ const viewedIndicator = css`
   `}
 `
 export const TableStyle = styled.table`
-  ${({
-    theme: {
-      table: { defaultPrimaryColor },
-    },
-  }) => css`
-    border-collapse: collapse;
-    margin: 25px 0;
-    font-size: 0.9em;
+  ${({ theme: { ui } }) => css`
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 8px 0 0;
+    font-size: 14px;
     width: 100%;
-    border-radius: 5px 5px 0 0;
+    border: 1px solid ${ui.border};
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
-    color: #000;
+    color: ${ui.text};
+    background: ${ui.surface};
 
     thead tr {
-      background: ${defaultPrimaryColor};
-      color: #fff;
       text-align: left;
-      text-transform: uppercase;
+      color: ${ui.muted};
+      font-size: 12px;
+    }
+
+    th {
+      font-weight: 500;
+      background: ${ui.surface2};
     }
 
     th,
     td {
-      padding: 12px 15px;
+      padding: 10px 14px;
     }
 
     tbody tr {
-      border-bottom: 1px solid ${bigTableDividerColor};
-      background: ${bigTableDefaultRowColor};
+      td {
+        border-top: 1px solid ${ui.border};
+      }
 
-      :last-of-type {
-        border-bottom: 2px solid ${defaultPrimaryColor};
+      :hover {
+        background: ${ui.surface2};
       }
 
       &.viewed-file-row {
-        background: ${bigTableViewedRowColor};
+        color: ${ui.muted};
       }
     }
 
     td {
       &.viewed-file-indicator {
         position: relative;
+        width: 56px;
 
         ${viewedIndicator}
       }
@@ -80,7 +73,7 @@ export const TableStyle = styled.table`
       grid-auto-columns: max-content;
       justify-content: start;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       white-space: nowrap;
     }
 
@@ -107,96 +100,58 @@ export const ShortTableWrapper = styled.div`
 `
 
 export const ShortTable = styled.div`
-  ${({
-    isViewed,
-    theme: {
-      table: { defaultPrimaryColor, defaultSecondaryColor, defaultTertiaryColor },
-    },
-  }) => css`
+  ${({ isViewed, theme: { ui } }) => css`
     width: 100%;
-    grid-template-rows: repeat(3, max-content);
-    border-radius: 5px;
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+    border: 1px solid ${ui.border};
+    background: ${ui.surface};
+    color: ${isViewed ? ui.muted : ui.text};
 
     .short-table {
       &-name {
-        background: ${isViewed ? viewedPrimaryColor : defaultPrimaryColor};
-        display: grid;
-        place-items: center;
-        padding: 15px;
-        color: #fff;
-        text-transform: uppercase;
-        font-size: 15px;
-        font-weight: bold;
-
-        @media (max-width: 880px) {
-          font-size: 13px;
-          padding: 10px;
-        }
+        padding: 12px 14px 6px;
+        font-size: 14px;
+        font-weight: 600;
+        word-break: break-word;
       }
       &-data {
-        display: grid;
-        grid-auto-flow: column;
-        grid-template-columns: ${isViewed ? 'max-content' : '1fr'};
-        grid-auto-columns: 1fr;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        padding: 0 14px 10px;
       }
       &-field {
-        display: grid;
-        grid-template-rows: 30px 1fr;
-        background: black;
-        :not(:last-child) {
-          border-right: 1px solid ${isViewed ? viewedPrimaryColor : defaultPrimaryColor};
-        }
+        display: flex;
+        gap: 6px;
+        align-items: baseline;
+        font-size: 13px;
 
         &-name {
-          background: ${isViewed ? viewedSecondaryColor : defaultSecondaryColor};
-          color: #fff;
-          text-transform: uppercase;
+          color: ${ui.muted};
           font-size: 12px;
-          font-weight: 500;
-          display: grid;
-          place-items: center;
-          padding: 0 10px;
-
-          @media (max-width: 880px) {
-            font-size: 11px;
-          }
         }
 
         &-value {
-          background: ${isViewed ? viewedTertiaryColor : defaultTertiaryColor};
-          display: grid;
-          place-items: center;
-          color: #fff;
-          font-size: 15px;
-          padding: 15px 10px;
           position: relative;
-
-          @media (max-width: 880px) {
-            font-size: 13px;
-            padding: 12px 8px;
-          }
+          min-width: 10px;
         }
       }
 
       &-viewed-indicator {
+        position: relative;
+        width: 10px;
+        height: 14px;
         ${isViewed && viewedIndicator}
       }
 
       &-buttons {
-        padding: 20px;
-        border-bottom: 2px solid ${isViewed ? viewedPrimaryColor : defaultPrimaryColor};
+        padding: 10px 14px 14px;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
         align-items: center;
-        gap: 20px;
-        background: #f3f3f3;
-
-        @media (max-width: 410px) {
-          gap: 10px;
-          grid-template-columns: 1fr;
-        }
+        gap: 8px;
+        border-top: 1px solid ${ui.border};
       }
     }
   `}

@@ -1,121 +1,103 @@
 import { rgba } from 'polished'
 
-export const themeColors = {
+// Direction A ("cinema"): neutral canvas, posters do the talking, one amber accent.
+const palette = {
   light: {
-    app: {
-      headerToggleColor: '#4db380',
-      appSecondaryColor: '#cbe8d9',
-      sidebarBGColor: '#575757',
-      sidebarFillColor: '#dee3e5',
-      paperColor: '#eeeeee',
-    },
-    torrentCard: {
-      accentCardColor: '#337a57',
-      buttonBGColor: rgba('#337a57', 0.5),
-      cardPrimaryColor: '#00a572',
-      cardSecondaryColor: '#74c39c',
-    },
-    dialogTorrentDetailsContent: {
-      posterBGColor: '#74c39c',
-      gradientStartColor: '#e4f6ed',
-      gradientEndColor: '#b5dec9',
-      chacheSectionBGColor: '#88cdaa',
-      widgetFontColor: '#fff',
-      titleFontColor: '#000',
-      subNameFontColor: '#7c7b7c',
-      torrentFilesSectionBGColor: '#f1eff3',
-    },
-    detailedView: {
-      gradientStartColor: '#e4f6ed',
-      gradientEndColor: '#b5dec9',
-      cacheSectionBGColor: '#fff',
-    },
-    addDialog: {
-      gradientStartColor: '#e4f6ed',
-      gradientEndColor: '#b5dec9',
-      fontColor: '#000',
-      notificationErrorBGColor: '#cda184',
-      notificationSuccessBGColor: '#88cdaa',
-      languageSwitchBGColor: '#74c39c',
-      languageSwitchFontColor: '#e4f6ed',
-      posterBGColor: '#74c39c',
-    },
-    torrentFunctions: {
-      fontColor: '#000',
-    },
-    table: {
-      defaultPrimaryColor: '#009879',
-      defaultSecondaryColor: '#00a383',
-      defaultTertiaryColor: '#03aa89',
-    },
-    settingsDialog: {
-      contentBG: '#f1eff3',
-      footerBG: '#fff',
-    },
+    bg: '#f6f5f3',
+    surface: '#ffffff',
+    surface2: '#ecebe7',
+    border: '#e2e0db',
+    text: '#1c1c1e',
+    muted: '#6e6d6a',
+    accent: '#e08e0b',
+    accentHover: '#c97d05',
+    onAccent: '#2a1a00',
+    placeholderLightness: '40%',
   },
   dark: {
-    app: {
-      headerToggleColor: '#545a5e',
-      appSecondaryColor: '#545a5e',
-      sidebarBGColor: '#323637',
-      sidebarFillColor: '#dee3e5',
-      paperColor: '#323637',
-    },
-    torrentCard: {
-      accentCardColor: '#323637',
-      buttonBGColor: rgba('#323637', 0.5),
-      cardPrimaryColor: '#545a5e',
-      cardSecondaryColor: rgba('#dee3e5', 0.4),
-    },
-    dialogTorrentDetailsContent: {
-      posterBGColor: rgba('#dee3e5', 0.4),
-      gradientStartColor: '#656f76',
-      gradientEndColor: '#545a5e',
-      chacheSectionBGColor: '#3c4244',
-      widgetFontColor: rgba('#fff', 0.8),
-      titleFontColor: '#f1eff3',
-      subNameFontColor: '#dee3e5',
-      torrentFilesSectionBGColor: rgba('#545a5e', 0.9),
-    },
-    detailedView: {
-      gradientStartColor: '#656f76',
-      gradientEndColor: '#545a5e',
-      cacheSectionBGColor: '#949ca0',
-    },
-    addDialog: {
-      gradientStartColor: '#656f76',
-      gradientEndColor: '#545a5e',
-      fontColor: '#fff',
-      notificationErrorBGColor: '#c82e3f',
-      notificationSuccessBGColor: '#323637',
-      languageSwitchBGColor: '#545a5e',
-      languageSwitchFontColor: '#dee3e5',
-      posterBGColor: '#dee3e5',
-    },
-    torrentFunctions: {
-      fontColor: '#f1eff3',
-    },
-    table: {
-      defaultPrimaryColor: '#323637',
-      defaultSecondaryColor: rgba('#545a5e', 0.9),
-      defaultTertiaryColor: '#545a5e',
-    },
-    settingsDialog: {
-      contentBG: '#5a6166',
-      footerBG: '#323637',
-    },
+    bg: '#111214',
+    surface: '#1a1b1e',
+    surface2: '#25262a',
+    border: '#2c2d32',
+    text: '#ececed',
+    muted: '#8d8d93',
+    accent: '#f5a524',
+    accentHover: '#ffb84a',
+    onAccent: '#2a1a00',
+    placeholderLightness: '64%',
   },
+}
+
+const buildTheme = p => ({
+  ui: p,
+  app: {
+    headerToggleColor: p.surface2,
+    appSecondaryColor: p.bg,
+    sidebarBGColor: p.surface,
+    sidebarFillColor: p.text,
+    paperColor: p.surface,
+  },
+  torrentCard: {
+    accentCardColor: p.accent,
+    buttonBGColor: p.surface2,
+    cardPrimaryColor: p.surface,
+    cardSecondaryColor: p.surface2,
+  },
+  dialogTorrentDetailsContent: {
+    posterBGColor: p.surface2,
+    gradientStartColor: p.surface,
+    gradientEndColor: p.surface,
+    chacheSectionBGColor: p.bg,
+    widgetFontColor: p.text,
+    titleFontColor: p.text,
+    subNameFontColor: p.muted,
+    torrentFilesSectionBGColor: p.surface,
+  },
+  detailedView: {
+    gradientStartColor: p.surface,
+    gradientEndColor: p.surface,
+    cacheSectionBGColor: p.surface2,
+  },
+  addDialog: {
+    gradientStartColor: p.surface,
+    gradientEndColor: p.surface,
+    fontColor: p.text,
+    notificationErrorBGColor: '#c8463f',
+    notificationSuccessBGColor: p.surface2,
+    languageSwitchBGColor: p.surface2,
+    languageSwitchFontColor: p.text,
+    posterBGColor: p.surface2,
+  },
+  torrentFunctions: {
+    fontColor: p.text,
+  },
+  table: {
+    defaultPrimaryColor: p.surface2,
+    defaultSecondaryColor: p.surface,
+    defaultTertiaryColor: p.surface2,
+  },
+  settingsDialog: {
+    contentBG: p.surface,
+    footerBG: p.bg,
+  },
+})
+
+export const themeColors = {
+  light: buildTheme(palette.light),
+  dark: buildTheme(palette.dark),
 }
 
 export const mainColors = {
   light: {
-    primary: '#00a572',
-    secondary: '#00a572',
-    labels: rgba('#000', 0.9),
+    primary: palette.light.accent,
+    secondary: palette.light.accent,
+    button: '#e4e2dd',
+    labels: rgba(palette.light.text, 0.9),
   },
   dark: {
-    primary: '#323637',
-    secondary: '#dee3e5',
-    labels: rgba('#fff', 0.9),
+    primary: palette.dark.accent,
+    secondary: palette.dark.accent,
+    button: '#2f3035',
+    labels: rgba(palette.dark.text, 0.9),
   },
 }

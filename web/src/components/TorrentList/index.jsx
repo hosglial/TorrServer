@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import TorrentCard from 'components/TorrentCard'
 import CircularProgress from '@material-ui/core/CircularProgress'
-import TextField from '@material-ui/core/TextField'
 import SearchIcon from '@material-ui/icons/Search'
-import { TorrentListWrapper, CenteredGrid } from 'components/App/style'
+import { TorrentListWrapper, TorrentGrid, CenteredGrid } from 'components/App/style'
+import { TORRENT_CATEGORIES } from 'components/categories'
 
 import NoServerConnection from './NoServerConnection'
 import AddFirstTorrent from './AddFirstTorrent'
-import { SearchFieldWrapper } from './style'
+import { ListToolbar, SearchField, CategoryChips, CategoryChip } from './style'
 
-export default function TorrentList({ isOffline, isLoading, sortABC, torrents, sortCategory }) {
+export default function TorrentList({ isOffline, isLoading, sortABC, torrents, sortCategory, setSortCategory }) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const sortedTorrents = useMemo(() => {
@@ -35,6 +35,21 @@ export default function TorrentList({ isOffline, isLoading, sortABC, torrents, s
     })
   }, [torrents, sortCategory, sortABC, search])
 
+  const categoryCounts = useMemo(() => {
+    const counts = { all: torrents?.length || 0 }
+    ;(torrents || []).forEach(({ category }) => {
+      const key = category || ''
+      counts[key] = (counts[key] || 0) + 1
+    })
+    return counts
+  }, [torrents])
+
+  const chips = [
+    { key: 'all', name: 'All' },
+    ...TORRENT_CATEGORIES.map(({ key, name }) => ({ key, name })),
+    { key: '', name: 'Uncategorized' },
+  ].filter(({ key }) => key === 'all' || key === sortCategory || categoryCounts[key])
+
   if (isLoading || isOffline || !torrents?.length) {
     return (
       <CenteredGrid>
@@ -51,22 +66,43 @@ export default function TorrentList({ isOffline, isLoading, sortABC, torrents, s
 
   return (
     <TorrentListWrapper>
-      <SearchFieldWrapper>
-        <SearchIcon color='action' />
-        <TextField
-          id='torrent-search'
-          type='search'
-          label={t('Search')}
-          value={search}
-          onChange={event => setSearch(event.target.value)}
-          variant='outlined'
-          size='small'
-          fullWidth
-        />
-      </SearchFieldWrapper>
-      {sortedTorrents.map(torrent => (
-        <TorrentCard key={torrent.hash} torrent={torrent} />
-      ))}
+      <ListToolbar>
+        <SearchField>
+          <SearchIcon />
+          <input
+            id='torrent-search'
+            type='search'
+            placeholder={t('Search')}
+            aria-label={t('Search')}
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+          />
+        </SearchField>
+
+        {chips.length > 2 && setSortCategory && (
+          <CategoryChips role='tablist'>
+            {chips.map(({ key, name }) => (
+              <CategoryChip
+                key={key || 'uncategorized'}
+                type='button'
+                role='tab'
+                aria-selected={sortCategory === key}
+                active={sortCategory === key}
+                onClick={() => setSortCategory(key)}
+              >
+                {t(name)}
+                <span className='count'>{categoryCounts[key] || 0}</span>
+              </CategoryChip>
+            ))}
+          </CategoryChips>
+        )}
+      </ListToolbar>
+
+      <TorrentGrid>
+        {sortedTorrents.map(torrent => (
+          <TorrentCard key={torrent.hash} torrent={torrent} />
+        ))}
+      </TorrentGrid>
     </TorrentListWrapper>
   )
 }

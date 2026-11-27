@@ -5,7 +5,10 @@ import { mainColors, themeColors } from './colors'
 
 export const THEME_MODES = { LIGHT: 'light', DARK: 'dark', AUTO: 'auto' }
 
-const typography = { fontFamily: 'Open Sans, sans-serif' }
+export const fontStack =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Open Sans", "Helvetica Neue", Arial, sans-serif'
+
+const typography = { fontFamily: fontStack }
 
 export const darkTheme = createTheme({
   typography,
@@ -49,10 +52,27 @@ export const useMaterialUITheme = () => {
         typography,
         palette: {
           type: theme,
-          primary: { main: mainColors[theme].primary },
+          primary: { main: mainColors[theme].button },
           secondary: { main: mainColors[theme].secondary },
+          background: { default: themeColors[theme].ui.bg, paper: themeColors[theme].ui.surface },
+          text: { primary: themeColors[theme].ui.text, secondary: themeColors[theme].ui.muted },
         },
+        shape: { borderRadius: 8 },
         overrides: {
+          MuiButton: {
+            root: { textTransform: 'none', fontWeight: 500 },
+            contained: { boxShadow: 'none', '&:hover': { boxShadow: 'none' } },
+            // primary is the neutral button fill, too low-contrast for text and outlines
+            outlinedPrimary: {
+              color: themeColors[theme].ui.text,
+              borderColor: themeColors[theme].ui.border,
+              '&:hover': { borderColor: themeColors[theme].ui.muted, backgroundColor: themeColors[theme].ui.surface2 },
+            },
+            textPrimary: { color: themeColors[theme].ui.text },
+          },
+          MuiDialog: {
+            paper: { borderRadius: 14 },
+          },
           MuiTypography: {
             h6: {
               fontSize: '1.0rem',

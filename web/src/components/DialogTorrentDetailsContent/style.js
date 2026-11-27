@@ -3,14 +3,14 @@ import styled, { css } from 'styled-components'
 
 export const DialogContentGrid = styled.div`
   display: grid;
-  grid-template-columns: 70% 1fr;
+  grid-template-columns: minmax(0, 70%) minmax(0, 1fr);
   grid-template-rows: repeat(2, min-content);
   grid-template-areas:
     'main cache'
     'file-list file-list';
 
   @media (max-width: 1450px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(3, min-content);
     grid-template-areas:
       'main'
@@ -19,151 +19,137 @@ export const DialogContentGrid = styled.div`
   }
 `
 export const Poster = styled.div`
-  ${({
-    poster,
-    theme: {
-      dialogTorrentDetailsContent: { posterBGColor },
-    },
-  }) => css`
-    height: 400px;
-    border-radius: 5px;
+  ${({ poster, theme: { ui } }) => css`
+    width: 240px;
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
     overflow: hidden;
-    align-self: center;
+    align-self: start;
+    background: ${ui.surface2};
+    box-shadow: 0 0 0 1px ${ui.border}, 0 18px 40px -18px rgba(0, 0, 0, 0.6);
 
-    ${poster
-      ? css`
-          img {
-            border-radius: 5px;
-            height: 100%;
-          }
-        `
-      : css`
-          width: 300px;
-          display: grid;
-          place-items: center;
-          background: ${posterBGColor};
-
-          svg {
-            transform: scale(2.5) translateY(-3px);
-          }
-        `}
-
-    @media (max-width: 1280px) {
-      align-self: start;
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
+    ${!poster &&
+    css`
+      display: grid;
+      place-items: center;
+      background: hsla(var(--placeholder-hue), 45%, 50%, 0.16);
+      color: hsl(var(--placeholder-hue), 45%, ${ui.placeholderLightness});
+      font-size: 96px;
+      font-weight: 600;
+      line-height: 1;
+    `}
+
     @media (max-width: 840px) {
-      ${poster
-        ? css`
-            height: 200px;
-          `
-        : css`
-            display: none;
-          `}
+      width: 140px;
+      font-size: 56px;
+
+      ${!poster &&
+      css`
+        display: none;
+      `}
     }
   `}
 `
 export const MainSection = styled.section`
-  ${({
-    theme: {
-      dialogTorrentDetailsContent: { gradientStartColor, gradientEndColor },
-    },
-  }) => css`
+  ${({ theme: { ui } }) => css`
     grid-area: main;
-    padding: 40px;
+    padding: 32px;
     display: grid;
-    grid-template-columns: min-content 1fr;
-    gap: 30px;
-    background: linear-gradient(145deg, ${gradientStartColor}, ${gradientEndColor});
+    grid-template-columns: min-content minmax(0, 1fr);
+    gap: 32px;
+    background: ${ui.bg};
 
     @media (max-width: 840px) {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
     }
 
     @media (max-width: 800px) {
-      padding: 20px;
+      padding: 20px 16px;
     }
   `}
 `
 
 export const CacheSection = styled.section`
-  ${({
-    theme: {
-      dialogTorrentDetailsContent: { chacheSectionBGColor },
-    },
-  }) => css`
+  ${({ theme: { ui } }) => css`
     grid-area: cache;
-    padding: 40px;
+    padding: 32px;
     display: grid;
     align-content: start;
     grid-template-rows: min-content 1fr min-content;
-    background: ${chacheSectionBGColor};
+    background: ${ui.surface};
+    border-left: 1px solid ${ui.border};
+
+    @media (max-width: 1450px) {
+      border-left: none;
+      border-top: 1px solid ${ui.border};
+    }
 
     @media (max-width: 800px) {
-      padding: 20px;
+      padding: 20px 16px;
     }
   `}
 `
 
 export const TorrentFilesSection = styled.section`
-  ${({
-    theme: {
-      dialogTorrentDetailsContent: { torrentFilesSectionBGColor },
-    },
-  }) => css`
+  ${({ theme: { ui } }) => css`
     grid-area: file-list;
-    padding: 40px;
-    box-shadow: inset 3px 25px 8px -25px rgba(0, 0, 0, 0.5);
-    background: ${torrentFilesSectionBGColor};
+    padding: 32px;
+    background: ${ui.bg};
+    border-top: 1px solid ${ui.border};
 
     @media (max-width: 800px) {
-      padding: 20px;
+      padding: 20px 16px;
     }
   `}
 `
 
 export const SectionSubName = styled.div`
-  ${({
-    theme: {
-      dialogTorrentDetailsContent: { subNameFontColor },
-    },
-  }) => css`
-    ${({ mb }) => css`
-      ${mb && `margin-top: ${mb / 3}px`};
-      ${mb && `margin-bottom: ${mb}px`};
-      line-height: 1.2;
-      color: ${subNameFontColor};
+  ${({ mb, theme: { ui } }) => css`
+    ${mb && `margin-top: ${mb / 4}px`};
+    ${mb && `margin-bottom: ${mb}px`};
+    line-height: 1.35;
+    font-size: 15px;
+    color: ${ui.muted};
+    word-break: break-word;
 
-      @media (max-width: 800px) {
-        ${mb && `margin-top: ${mb / 4}px`};
-        ${mb && `margin-bottom: ${mb / 2}px`};
-        font-size: 14px;
-      }
-    `}
+    @media (max-width: 800px) {
+      ${mb && `margin-bottom: ${mb / 2}px`};
+      font-size: 13px;
+    }
   `}
 `
 
 export const SectionTitle = styled.div`
-  ${({
-    color,
-    theme: {
-      dialogTorrentDetailsContent: { titleFontColor },
-    },
-  }) => css`
-    ${({ mb }) => css`
-      ${mb && `margin-bottom: ${mb}px`};
-      font-size: 34px;
-      font-weight: 300;
-      line-height: 1;
-      word-break: break-word;
-      color: ${color || titleFontColor};
+  ${({ mb, color, theme: { ui } }) => css`
+    ${mb && `margin-bottom: ${mb}px`};
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    line-height: 1.15;
+    word-break: break-word;
+    color: ${color || ui.text};
 
-      @media (max-width: 800px) {
-        font-size: 24px;
-        line-height: 1.1;
-        ${mb && `margin-bottom: ${mb / 2}px`};
-      }
-    `}
+    @media (max-width: 800px) {
+      font-size: 22px;
+      ${mb && `margin-bottom: ${mb / 2}px`};
+    }
+  `}
+`
+
+export const SectionLabel = styled.div`
+  ${({ mb, theme: { ui } }) => css`
+    ${mb && `margin-bottom: ${mb}px`};
+    font-size: 18px;
+    font-weight: 600;
+    color: ${ui.text};
   `}
 `
 
@@ -173,144 +159,121 @@ export const SectionHeader = styled.div`
 
 export const WidgetWrapper = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(max-content, 220px));
-  gap: 20px;
-
-  @media (max-width: 800px) {
-    gap: 15px;
-  }
-  @media (max-width: 410px) {
-    gap: 10px;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  max-width: 760px;
 
   ${({ detailedView }) =>
     detailedView
       ? css`
-          @media (max-width: 800px) {
-            grid-template-columns: repeat(2, 1fr);
-          }
-          @media (max-width: 410px) {
-            grid-template-columns: 1fr;
-          }
-        `
-      : css`
-          @media (max-width: 800px) {
-            grid-template-columns: repeat(auto-fit, minmax(max-content, 185px));
-          }
+          max-width: none;
+
           @media (max-width: 480px) {
             grid-template-columns: 1fr 1fr;
           }
-          @media (max-width: 390px) {
-            grid-template-columns: 1fr;
+        `
+      : css`
+          @media (max-width: 480px) {
+            grid-template-columns: 1fr 1fr;
           }
         `}
 `
 
 export const WidgetFieldWrapper = styled.div`
-  display: grid;
-  grid-template-columns: 40px 1fr;
-  grid-template-rows: min-content 50px;
-  grid-template-areas:
-    'title title'
-    'icon value';
-
-  > * {
+  ${({ theme: { ui } }) => css`
     display: grid;
-    place-items: center;
-  }
+    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-areas:
+      'icon title'
+      'icon value';
+    column-gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: ${ui.surface};
+    border: 1px solid ${ui.border};
 
-  @media (max-width: 800px) {
-    grid-template-columns: 30px 1fr;
-    grid-template-rows: min-content 40px;
-  }
+    @media (max-width: 800px) {
+      padding: 10px 12px;
+      column-gap: 10px;
+    }
+  `}
 `
 export const WidgetFieldTitle = styled.div`
-  ${({
-    theme: {
-      dialogTorrentDetailsContent: { titleFontColor },
-    },
-  }) => css`
+  ${({ theme: { ui } }) => css`
     grid-area: title;
-    justify-self: start;
-    text-transform: uppercase;
-    font-size: 11px;
-    margin-bottom: 2px;
-    font-weight: 600;
-    color: ${titleFontColor};
+    font-size: 12px;
+    color: ${ui.muted};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   `}
 `
 
 export const WidgetFieldIcon = styled.div`
   ${({ bgColor }) => css`
     grid-area: icon;
-    color: ${rgba('#fff', 0.8)};
-    background: ${bgColor};
-    border-radius: 5px 0 0 5px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: ${bgColor};
+    background: ${rgba(bgColor, 0.16)};
 
-    @media (max-width: 800px) {
-      > svg {
-        width: 50%;
-      }
+    > svg {
+      width: 20px;
+      height: 20px;
     }
   `}
 `
 export const WidgetFieldValue = styled.div`
-  ${({
-    bgColor,
-    theme: {
-      dialogTorrentDetailsContent: { widgetFontColor },
-    },
-  }) => css`
+  ${({ theme: { ui } }) => css`
     grid-area: value;
-    font-size: 24px;
-    padding: 0 20px 0 0;
-    color: ${widgetFontColor};
-    background: ${bgColor};
-    border-radius: 0 5px 5px 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: ${ui.text};
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
 
     @media (max-width: 800px) {
-      font-size: 18px;
-      padding: 0 16px 0 0;
+      font-size: 15px;
     }
   `}
 `
 
-export const LoadingProgress = styled.div.attrs(
-  ({
-    value,
-    fullAmount,
-    theme: {
-      dialogTorrentDetailsContent: { gradientStartColor, gradientEndColor },
-    },
-  }) => {
-    const percentage = Math.min(100, (value * 100) / fullAmount)
+export const LoadingProgress = styled.div.attrs(({ value, fullAmount, theme: { ui } }) => {
+  const percentage = Math.min(100, (value * 100) / fullAmount) || 0
 
-    return {
-      // this block is here according to styled-components recomendation about fast changable components
-      style: {
-        background: `linear-gradient(to right, ${gradientStartColor} 0%, ${gradientEndColor} ${percentage}%, #eee ${percentage}%, #fff 100%)`,
-      },
-    }
-  },
-)`
-  ${({ label }) => css`
-    border: 1px solid;
-    padding: 10px 20px;
-    border-radius: 5px;
-    color: #000;
+  return {
+    // this block is here according to styled-components recomendation about fast changable components
+    style: {
+      background: `linear-gradient(to right, ${rgba(ui.accent, 0.35)} 0%, ${rgba(ui.accent, 0.35)} ${percentage}%, ${
+        ui.surface2
+      } ${percentage}%, ${ui.surface2} 100%)`,
+    },
+  }
+})`
+  ${({ label, theme: { ui } }) => css`
+    padding: 10px 16px;
+    border-radius: 10px;
+    color: ${ui.text};
 
     :before {
       content: '${label}';
       display: grid;
       place-items: center;
-      font-size: 20px;
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
   `}
 `
 
 export const Divider = styled.div`
   height: 1px;
-  background-color: rgba(0, 0, 0, 0.12);
-  margin: 30px 0;
+  background-color: ${({ theme: { ui } }) => ui.border};
+  margin: 24px 0;
 `

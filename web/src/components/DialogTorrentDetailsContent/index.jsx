@@ -1,5 +1,4 @@
-import { NoImageIcon } from 'icons'
-import { humanizeSize, removeRedundantCharacters } from 'utils/Utils'
+import { humanizeSize, initialOf, removeRedundantCharacters } from 'utils/Utils'
 import { useEffect, useState } from 'react'
 import { Button, ButtonGroup } from '@material-ui/core'
 import ptt from 'parse-torrent-title'
@@ -20,16 +19,17 @@ import {
   MainSection,
   Poster,
   SectionTitle,
+  SectionLabel,
   SectionSubName,
   WidgetWrapper,
   LoadingProgress,
   SectionHeader,
   CacheSection,
   TorrentFilesSection,
-  Divider,
 } from './style'
 import { DownlodSpeedWidget, UploadSpeedWidget, PeersWidget, SizeWidget, StatusWidget, CategoryWidget } from './widgets'
 import TorrentFunctions from './TorrentFunctions'
+import { getEpisodes } from './TorrentFunctions/episodes'
 import { isFilePlayable } from './helpers'
 
 const Loader = () => (
@@ -70,9 +70,8 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
   useEffect(() => {
     if (playableFileList && seasonAmount === null) {
       const seasons = []
-      playableFileList.forEach(({ path }) => {
-        const currentSeason = ptt.parse(path).season
-        if (currentSeason) {
+      getEpisodes(playableFileList, { includeSamples: true }).forEach(({ season: currentSeason }) => {
+        if (currentSeason !== undefined) {
           !seasons.includes(currentSeason) && seasons.push(currentSeason)
         }
       })
@@ -162,7 +161,13 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
         ) : (
           <DialogContentGrid>
             <MainSection>
-              <Poster poster={poster}>{poster ? <img alt='poster' src={poster} /> : <NoImageIcon />}</Poster>
+              <Poster
+                poster={poster}
+                style={{ '--placeholder-hue': parseInt((hash || '0').slice(0, 6), 16) % 360 }}
+                aria-hidden={!poster}
+              >
+                {poster ? <img alt='poster' src={poster} /> : initialOf(getParsedTitle() || name)}
+              </Poster>
 
               <div>
                 {title && name !== title ? (
@@ -181,17 +186,6 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
                   <SectionTitle mb={20}>{getParsedTitle()}</SectionTitle>
                 )}
 
-                <WidgetWrapper>
-                  <DownlodSpeedWidget data={downloadSpeed} />
-                  <UploadSpeedWidget data={uploadSpeed} />
-                  <PeersWidget data={torrent} />
-                  <SizeWidget data={torrentSize} />
-                  <StatusWidget stat={stat} />
-                  <CategoryWidget data={category} />
-                </WidgetWrapper>
-
-                <Divider />
-
                 <TorrentFunctions
                   hash={hash}
                   viewedFileList={viewedFileList}
@@ -199,13 +193,23 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
                   name={name}
                   title={title}
                   setViewedFileList={setViewedFileList}
+                  stats={
+                    <WidgetWrapper>
+                      <DownlodSpeedWidget data={downloadSpeed} />
+                      <UploadSpeedWidget data={uploadSpeed} />
+                      <PeersWidget data={torrent} />
+                      <SizeWidget data={torrentSize} />
+                      <StatusWidget stat={stat} />
+                      <CategoryWidget data={category} />
+                    </WidgetWrapper>
+                  }
                 />
               </div>
             </MainSection>
 
             <CacheSection>
               <SectionHeader>
-                <SectionTitle mb={20}>{t('Buffer')}</SectionTitle>
+                <SectionLabel mb={12}>{t('Buffer')}</SectionLabel>
                 {bufferSize <= 33554432 && <SectionSubName>{t('BufferNote')}</SectionSubName>}
                 <LoadingProgress
                   value={Filled}
@@ -216,21 +220,15 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
               </SectionHeader>
 
               <TorrentCache isMini cache={cache} isSnakeDebugMode={isSnakeDebugMode} />
-              <Button
-                style={{ marginTop: '30px' }}
-                variant='contained'
-                color='primary'
-                size='large'
-                onClick={() => setIsDetailedCacheView(true)}
-              >
+              <Button style={{ marginTop: '20px' }} variant='outlined' onClick={() => setIsDetailedCacheView(true)}>
                 {t('DetailedCacheView.button')}
               </Button>
             </CacheSection>
 
             <TorrentFilesSection>
-              <SectionTitle mb={20}>{t('TorrentContent')}</SectionTitle>
+              <SectionLabel mb={16}>{t('TorrentContent')}</SectionLabel>
 
-              <ButtonGroup style={{ marginBottom: '30px' }} color='secondary'>
+              <ButtonGroup style={{ marginBottom: '20px' }} color='secondary' size='small'>
                 <Button
                   variant={filesView === 'playlist' ? 'contained' : 'outlined'}
                   onClick={() => setFilesView('playlist')}
@@ -249,7 +247,7 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
                   {seasonAmount?.length > 1 && (
                     <>
                       <SectionSubName mb={7}>{t('SelectSeason')}</SectionSubName>
-                      <ButtonGroup style={{ marginBottom: '30px' }} color='secondary'>
+                      <ButtonGroup style={{ marginBottom: '20px' }} color='secondary' size='small'>
                         {seasonAmount.map(season => (
                           <Button
                             key={season}
@@ -261,9 +259,9 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
                         ))}
                       </ButtonGroup>
 
-                      <SectionTitle mb={20}>
+                      <SectionLabel mb={12}>
                         {t('Season')} {selectedSeason}
-                      </SectionTitle>
+                      </SectionLabel>
                     </>
                   )}
 

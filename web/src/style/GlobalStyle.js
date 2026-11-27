@@ -1,5 +1,7 @@
 import { createGlobalStyle } from 'styled-components'
 
+import { fontStack } from './materialUISetup'
+
 export default createGlobalStyle`
   *,
   *::before,
@@ -10,7 +12,7 @@ export default createGlobalStyle`
   }
 
   body {  
-    font-family: "Open Sans", sans-serif;
+    font-family: ${fontStack};
     box-sizing: border-box;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -19,7 +21,7 @@ export default createGlobalStyle`
   }
 
   button {
-    font-family: "Open Sans", sans-serif;
+    font-family: ${fontStack};
     letter-spacing: -0.1px;
   }
 `

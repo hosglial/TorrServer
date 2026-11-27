@@ -1,108 +1,142 @@
 import axios from 'axios'
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import { playlistTorrHost, torrentsHost, viewedHost } from 'utils/Hosts'
 import { CopyToClipboard } from 'react-copy-to-clipboard'
 import { Button } from '@material-ui/core'
+import {
+  PlayArrow as PlayArrowIcon,
+  SkipNext as SkipNextIcon,
+  Replay as ReplayIcon,
+  Launch as LaunchIcon,
+  GetApp as GetAppIcon,
+  FileCopy as FileCopyIcon,
+  VisibilityOff as VisibilityOffIcon,
+  Refresh as RefreshIcon,
+} from '@material-ui/icons'
 import ptt from 'parse-torrent-title'
 import { useTranslation } from 'react-i18next'
 import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
+import { externalPlayerLink } from 'utils/Utils'
 
-import { SmallLabel, MainSectionButtonGroup } from './style'
-import { SectionSubName } from '../style'
+import { episodeLabel, getEpisodes } from './episodes'
+import { ContinueBlock, ContinueButtons, ContinueButton, ContinueNote, SecondaryActions } from './style'
 
-const TorrentFunctions = memo(
-  ({ hash, viewedFileList, playableFileList, name, title, setViewedFileList }) => {
-    const { t } = useTranslation()
-    const mediaBase = useExternalMediaBase()
-    const latestViewedFileId = viewedFileList?.[viewedFileList?.length - 1]
-    const latestViewedFile = playableFileList?.find(({ id }) => id === latestViewedFileId)?.path
-    const isOnlyOnePlayableFile = playableFileList?.length === 1
-    const latestViewedFileData = latestViewedFile && ptt.parse(latestViewedFile)
-    const dropTorrent = () => axios.post(torrentsHost(), { action: 'drop', hash })
-    const removeTorrentViews = () =>
-      axios.post(viewedHost(), { action: 'rem', hash, file_index: -1 }).then(() => setViewedFileList())
-    const fullPlaylistLink = `${playlistTorrHost()}/${encodeURIComponent(name || title || 'file')}.m3u?link=${hash}&m3u`
-    const partialPlaylistLink = `${fullPlaylistLink}&fromlast`
-    const magnet = `magnet:?xt=urn:btih:${hash}&dn=${encodeURIComponent(name || title)}`
+const fileName = path => path.split('\\').pop().split('/').pop()
 
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
-    const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream
-    const isMac = !isIOS && /Macintosh|Mac OS X/.test(ua)
-    const absolutePlaylistLink = externalLink(fullPlaylistLink, mediaBase).href
-    const playerLink = isIOS
-      ? `vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(absolutePlaylistLink)}`
-      : isMac
-      ? `iina://weblink?url=${encodeURIComponent(absolutePlaylistLink)}`
-      : null
+const TorrentFunctions = memo(({ hash, viewedFileList, playableFileList, name, title, setViewedFileList, stats }) => {
+  const { t } = useTranslation()
+  const mediaBase = useExternalMediaBase()
 
-    return (
-      <>
-        {!isOnlyOnePlayableFile && !!viewedFileList?.length && (
-          <>
-            <SmallLabel>{t('DownloadPlaylist')}</SmallLabel>
-            <SectionSubName mb={10}>
-              {t('LatestFilePlayed')}{' '}
-              <strong>
-                {latestViewedFileData?.title}.
-                {latestViewedFileData?.season && (
-                  <>
-                    {' '}
-                    {t('Season')}: {latestViewedFileData?.season}. {t('Episode')}: {latestViewedFileData?.episode}.
-                  </>
+  const playlistName = encodeURIComponent(name || title || 'file')
+  const fullPlaylistLink = `${playlistTorrHost()}/${playlistName}.m3u?link=${hash}&m3u`
+  const playlistFrom = id => `${playlistTorrHost()}/${playlistName}.m3u?link=${hash}&index=${id}&m3u`
+  const magnet = `magnet:?xt=urn:btih:${hash}&dn=${encodeURIComponent(name || title)}`
+
+  // VLC on iOS and IINA on macOS open the playlist directly; elsewhere the .m3u is downloaded.
+  const launchLink = link => externalPlayerLink(externalLink(link, mediaBase).href) || link
+  const hasExternalPlayer = !!externalPlayerLink('')
+
+  const episodes = useMemo(() => getEpisodes(playableFileList), [playableFileList])
+  const isSeries = episodes.length > 1
+
+  const lastViewedPosition = useMemo(() => {
+    if (!viewedFileList?.length) return -1
+    const viewed = new Set(viewedFileList)
+    return episodes.reduce((last, { id }, position) => (viewed.has(id) ? position : last), -1)
+  }, [episodes, viewedFileList])
+
+  const resumeEpisode = lastViewedPosition >= 0 ? episodes[lastViewedPosition] : null
+  const nextEpisode = lastViewedPosition >= 0 ? episodes[lastViewedPosition + 1] : null
+  const firstEpisode = episodes[0]
+
+  const dropTorrent = () => axios.post(torrentsHost(), { action: 'drop', hash })
+  const removeTorrentViews = () =>
+    axios.post(viewedHost(), { action: 'rem', hash, file_index: -1 }).then(() => setViewedFileList())
+
+  const resumeTitle = resumeEpisode && ptt.parse(fileName(resumeEpisode.path)).title
+
+  return (
+    <>
+      {isSeries ? (
+        <ContinueBlock>
+          <ContinueButtons>
+            {resumeEpisode ? (
+              <>
+                <ContinueButton as='a' primary href={launchLink(playlistFrom(resumeEpisode.id))}>
+                  <PlayArrowIcon />
+                  <span>{t('Continue')}</span>
+                  <span className='episode'>{episodeLabel(resumeEpisode)}</span>
+                </ContinueButton>
+                {nextEpisode && (
+                  <ContinueButton as='a' href={launchLink(playlistFrom(nextEpisode.id))}>
+                    <SkipNextIcon />
+                    <span>{t('NextEpisode')}</span>
+                    <span className='episode'>{episodeLabel(nextEpisode)}</span>
+                  </ContinueButton>
                 )}
-              </strong>
-            </SectionSubName>
+                <ContinueButton as='a' href={launchLink(playlistFrom(firstEpisode.id))}>
+                  <ReplayIcon />
+                  <span>{t('StartOver')}</span>
+                </ContinueButton>
+              </>
+            ) : (
+              <ContinueButton as='a' primary href={launchLink(playlistFrom(firstEpisode.id))}>
+                <PlayArrowIcon />
+                <span>{t('StartWatching')}</span>
+                <span className='episode'>{episodeLabel(firstEpisode)}</span>
+              </ContinueButton>
+            )}
+          </ContinueButtons>
 
-            <MainSectionButtonGroup>
-              <a style={{ textDecoration: 'none' }} href={fullPlaylistLink}>
-                <Button style={{ width: '100%' }} variant='contained' color='primary' size='large'>
-                  {t('Full')}
-                </Button>
-              </a>
+          <ContinueNote>
+            {resumeEpisode ? (
+              <>
+                {t('StoppedAt')} <strong>{episodeLabel(resumeEpisode)}</strong>
+                {resumeTitle && ` · ${resumeTitle}`}
+                {' · '}
+                {t('EpisodesWatched', { watched: lastViewedPosition + 1, total: episodes.length })}
+              </>
+            ) : (
+              t('EpisodesTotal', { total: episodes.length })
+            )}
+            {!hasExternalPlayer && ` · ${t('PlaylistWillDownload')}`}
+          </ContinueNote>
+        </ContinueBlock>
+      ) : (
+        hasExternalPlayer && (
+          <ContinueBlock>
+            <ContinueButtons>
+              <ContinueButton as='a' primary href={launchLink(fullPlaylistLink)}>
+                <LaunchIcon />
+                <span>{t('OpenInPlayer')}</span>
+              </ContinueButton>
+            </ContinueButtons>
+          </ContinueBlock>
+        )
+      )}
 
-              <a style={{ textDecoration: 'none' }} href={partialPlaylistLink}>
-                <Button style={{ width: '100%' }} variant='contained' color='primary' size='large'>
-                  {t('FromLatestFile')}
-                </Button>
-              </a>
-            </MainSectionButtonGroup>
-          </>
-        )}
-        <SmallLabel mb={10}>{t('TorrentState')}</SmallLabel>
-        <MainSectionButtonGroup>
-          <Button onClick={() => removeTorrentViews()} variant='contained' color='primary' size='large'>
+      {stats}
+
+      <SecondaryActions>
+        <Button component='a' href={fullPlaylistLink} variant='outlined' startIcon={<GetAppIcon />}>
+          {t('DownloadPlaylist')}
+        </Button>
+        <CopyToClipboard text={magnet}>
+          <Button variant='outlined' startIcon={<FileCopyIcon />}>
+            {t('CopyHash')}
+          </Button>
+        </CopyToClipboard>
+        {!!viewedFileList?.length && (
+          <Button onClick={removeTorrentViews} variant='outlined' startIcon={<VisibilityOffIcon />}>
             {t('RemoveViews')}
           </Button>
-          <Button onClick={() => dropTorrent()} variant='contained' color='primary' size='large'>
-            {t('DropTorrent')}
-          </Button>
-        </MainSectionButtonGroup>
-        <SmallLabel mb={10}>{t('Info')}</SmallLabel>
-        <MainSectionButtonGroup>
-          {(isOnlyOnePlayableFile || !viewedFileList?.length) && (
-            <a style={{ textDecoration: 'none' }} href={fullPlaylistLink}>
-              <Button style={{ width: '100%' }} variant='contained' color='primary' size='large'>
-                {t('DownloadPlaylist')}
-              </Button>
-            </a>
-          )}
-          {playerLink && (
-            <a style={{ textDecoration: 'none' }} href={playerLink}>
-              <Button style={{ width: '100%' }} variant='contained' color='primary' size='large'>
-                {t('OpenInPlayer')}
-              </Button>
-            </a>
-          )}
-          <CopyToClipboard text={magnet}>
-            <Button variant='contained' color='primary' size='large'>
-              {t('CopyHash')}
-            </Button>
-          </CopyToClipboard>
-        </MainSectionButtonGroup>
-      </>
-    )
-  },
-  () => true,
-)
+        )}
+        <Button onClick={dropTorrent} variant='outlined' startIcon={<RefreshIcon />}>
+          {t('DropTorrent')}
+        </Button>
+      </SecondaryActions>
+    </>
+  )
+})
 
 export default TorrentFunctions

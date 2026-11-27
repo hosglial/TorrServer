@@ -170,3 +170,15 @@ export function parseSizeToBytes(sizeStr) {
 
   return Math.round(value * Math.pow(base, multiplier))
 }
+
+// First letter or digit, for poster placeholders (skips brackets of release-group tags).
+export const initialOf = text => ((text || '').match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase()
+
+// Link that opens a playlist in the external player: VLC on iPhone/iPad, IINA on macOS.
+// null elsewhere (the page plays in the browser or downloads the playlist instead).
+export const externalPlayerLink = absoluteUrl => {
+  const { isMac, isIOS } = detectApplePlatform()
+  if (isIOS) return `vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(absoluteUrl)}`
+  if (isMac) return `iina://weblink?url=${encodeURIComponent(absoluteUrl)}`
+  return null
+}

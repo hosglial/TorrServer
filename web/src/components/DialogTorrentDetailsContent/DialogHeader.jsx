@@ -1,32 +1,50 @@
-import { AppBar, IconButton, makeStyles, Toolbar, Typography } from '@material-ui/core'
+import { IconButton } from '@material-ui/core'
 import CloseIcon from '@material-ui/icons/Close'
 import { ArrowBack } from '@material-ui/icons'
+import styled, { css } from 'styled-components'
 
-const useStyles = makeStyles({
-  appBar: { position: 'relative' },
-  title: { marginLeft: '5px', flex: 1 },
-})
+const HeaderBar = styled.div`
+  ${({ theme: { ui } }) => css`
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 56px;
+    padding: 0 12px 0 20px;
+    background: ${ui.surface};
+    color: ${ui.text};
+    border-bottom: 1px solid ${ui.border};
+
+    .header-title {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .MuiIconButton-root {
+      color: ${ui.muted};
+
+      :hover {
+        color: ${ui.text};
+      }
+    }
+  `}
+`
 
 export default function DialogHeader({ title, onClose, onBack }) {
-  const classes = useStyles()
-
   return (
-    <AppBar className={classes.appBar}>
-      <Toolbar>
-        {onBack && (
-          <IconButton edge='start' color='inherit' onClick={onBack} aria-label='back'>
-            <ArrowBack />
-          </IconButton>
-        )}
-
-        <Typography variant='h6' className={classes.title}>
-          {title}
-        </Typography>
-
-        <IconButton autoFocus color='inherit' onClick={onClose} aria-label='close' style={{ marginRight: '-10px' }}>
-          <CloseIcon />
+    <HeaderBar>
+      {onBack && (
+        <IconButton edge='start' onClick={onBack} aria-label='back'>
+          <ArrowBack />
         </IconButton>
-      </Toolbar>
-    </AppBar>
+      )}
+
+      <div className='header-title'>{title}</div>
+
+      <IconButton autoFocus onClick={onClose} aria-label='close'>
+        <CloseIcon />
+      </IconButton>
+    </HeaderBar>
   )
 }

@@ -1,7 +1,9 @@
 import { forwardRef, memo, useEffect, useRef, useState } from 'react'
 import {
   Audiotrack as AudiotrackIcon,
-  UnfoldMore as UnfoldMoreIcon,
+  Info as InfoIcon,
+  Edit as EditIcon,
+  MoreHoriz as MoreHorizIcon,
   PlayArrow as PlayArrowIcon,
   Close as CloseIcon,
   Delete as DeleteIcon,
@@ -9,9 +11,16 @@ import {
   ErrorOutline as ErrorOutlineIcon,
   Launch as LaunchIcon,
 } from '@material-ui/icons'
-import { getPeerString, humanizeSize, humanizeSpeed, removeRedundantCharacters } from 'utils/Utils'
+import {
+  externalPlayerLink,
+  getPeerString,
+  humanizeSize,
+  humanizeSpeed,
+  initialOf,
+  removeRedundantCharacters,
+} from 'utils/Utils'
+import { episodeTitle, getEpisodes } from 'components/DialogTorrentDetailsContent/TorrentFunctions/episodes'
 import { playlistTorrHost, streamHost, torrentsHost, viewedHost } from 'utils/Hosts'
-import { NoImageIcon } from 'icons'
 import DialogTorrentDetailsContent from 'components/DialogTorrentDetailsContent'
 import Dialog from '@material-ui/core/Dialog'
 import Slide from '@material-ui/core/Slide'
@@ -48,6 +57,7 @@ import {
 import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
 
 import {
+  IconAction,
   StatusIndicators,
   StyledButton,
   TorrentCard,
@@ -70,6 +80,12 @@ const requestTorrentFiles = async (hash, isActive, attemptsLeft = 60) => {
   return requestTorrentFiles(hash, isActive, attemptsLeft - 1)
 }
 
+// Stable tint per torrent so cards without a poster are still easy to tell apart.
+const placeholderStyle = hash => {
+  const hue = parseInt((hash || '0').slice(0, 6), 16) % 360
+  return { '--placeholder-hue': hue }
+}
+
 const fileName = path => path.split('\\').pop().split('/').pop()
 
 const filesFromMetadata = data => {
@@ -79,18 +95,6 @@ const filesFromMetadata = data => {
   } catch (_) {
     return []
   }
-}
-
-const episodeLabel = (path, index) => {
-  const name = fileName(path)
-  const parsed = ptt.parse(name)
-  const season = Number(parsed.season)
-  const episode = Number(parsed.episode)
-  const code = `${season ? `S${String(season).padStart(2, '0')}` : ''}${
-    episode ? `E${String(episode).padStart(2, '0')}` : ''
-  }`
-  const title = parsed.title || name.replace(/\.[^/.]+$/, '')
-  return code ? `${code} - ${title}` : `${index + 1}. ${title}`
 }
 
 const probeTrackValue = (track, name) => track?.[name] ?? track?.[`${name[0].toLowerCase()}${name.slice(1)}`]
@@ -152,6 +156,7 @@ const Torrent = ({ torrent }) => {
   const { t } = useTranslation()
   const [isDetailedInfoOpened, setIsDetailedInfoOpened] = useState(false)
   const [isDeleteTorrentOpened, setIsDeleteTorrentOpened] = useState(false)
+  const [moreMenuAnchor, setMoreMenuAnchor] = useState(null)
   const [unsupportedPlayers, setUnsupportedPlayers] = useState({})
   const [episodeMenuAnchor, setEpisodeMenuAnchor] = useState(null)
   const [viewedHistory, setViewedHistory] = useState(null)
@@ -252,15 +257,8 @@ const Torrent = ({ torrent }) => {
 
   const fullPlaylistLink = `${playlistTorrHost()}/${encodeURIComponent(parsedTitle || 'file')}.m3u?link=${hash}&m3u`
 
-  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
-  const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream
-  const isMac = !isIOS && /Macintosh|Mac OS X/.test(ua)
-  const absolutePlaylistLink = externalLink(fullPlaylistLink, mediaBase).href
-  const playerLink = isIOS
-    ? `vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(absolutePlaylistLink)}`
-    : isMac
-    ? `iina://weblink?url=${encodeURIComponent(absolutePlaylistLink)}`
-    : null
+  // Apple devices open the playlist in VLC / IINA, continuing from the last watched file.
+  const playerLink = externalPlayerLink(externalLink(`${fullPlaylistLink}&fromlast`, mediaBase).href)
 
   const detailedInfoDialogRef = useOnStandaloneAppOutsideClick(closeDetailedInfo)
   // main categories
@@ -288,14 +286,14 @@ const Torrent = ({ torrent }) => {
     return {
       ...file,
       key: `${file.id}:${hls ? 'gst' : 'stream'}`,
-      label: episodeLabel(file.path, index),
+      label: episodeTitle(file),
       videoSrc: hls ? gstreamerMasterUrl(hash, file.id) : downloadSrc,
       downloadSrc,
       hls,
       heartbeatSrc: hls ? gstreamerHeartbeatUrl(hash) : '',
     }
   }
-  const players = playableVideoList.map(createPlayer)
+  const players = getEpisodes(playableVideoList, { includeSamples: true }).map(createPlayer)
   const availablePlayers = players.filter(player => !unsupportedPlayers[player.key])
   const singlePlayer = players.length === 1 ? players[0] : null
   const audioMenuTracks = audioMenuPlayer ? audioTracksByFile[audioMenuPlayer.id] || [] : []
@@ -418,215 +416,262 @@ const Torrent = ({ torrent }) => {
   return (
     <>
       <TorrentCard>
-        <TorrentCardPoster isPoster={poster} onClick={handleClickOpenEditDialog}>
-          {poster ? <img src={poster} alt='poster' loading='lazy' decoding='async' /> : <NoImageIcon />}
-        </TorrentCardPoster>
+        <TorrentCardPoster isPoster={!!poster}>
+          <button
+            type='button'
+            className='poster-hit'
+            onClick={openDetailedInfo}
+            aria-label={`${t('Details')}: ${parsedTitle || name || title}`}
+          >
+            {poster ? (
+              <img src={poster} alt='' loading='lazy' decoding='async' />
+            ) : (
+              <span className='poster-placeholder' style={placeholderStyle(hash)}>
+                <span className='poster-placeholder-letter' aria-hidden='true'>
+                  {initialOf(parsedTitle || name || title)}
+                </span>
+                <span className='poster-placeholder-title'>{parsedTitle || name || title}</span>
+              </span>
+            )}
+          </button>
 
-        <TorrentCardButtons>
-          <StyledButton onClick={openDetailedInfo}>
-            <UnfoldMoreIcon />
-            <span>{t('Details')}</span>
-          </StyledButton>
+          <StatusIndicator stat={stat} />
 
-          {isVlcUsed && showQuickVlcButton && singlePlayer && (
-            <StyledButton onClick={openSingleFileInVlc} title={t('SettingsDialog.UseVLC')}>
-              <PlayArrowIcon />
-              <span>VLC</span>
-            </StyledButton>
-          )}
+          <TorrentCardButtons>
+            {isVlcUsed && showQuickVlcButton && singlePlayer && (
+              <StyledButton onClick={openSingleFileInVlc} title={t('SettingsDialog.UseVLC')}>
+                <PlayArrowIcon />
+                <span>VLC</span>
+              </StyledButton>
+            )}
 
-          {isIOS ? (
-            <StyledButton
-              onClick={() => {
-                window.location.href = playerLink
-              }}
-            >
-              <LaunchIcon />
-              <span>{t('OpenInPlayer')}</span>
-            </StyledButton>
-          ) : singlePlayer && !unsupportedPlayers[singlePlayer.key] ? (
-            singlePlayer.hls ? (
+            {playerLink ? (
+              <StyledButton
+                onClick={() => {
+                  window.location.href = playerLink
+                }}
+              >
+                <LaunchIcon />
+                <span>{t('OpenInPlayer')}</span>
+              </StyledButton>
+            ) : singlePlayer && !unsupportedPlayers[singlePlayer.key] ? (
+              singlePlayer.hls ? (
+                <>
+                  <StyledButton
+                    ref={audioButtonRef}
+                    disabled={isResolvingAudio || isResolvingPlayers}
+                    aria-haspopup='menu'
+                    aria-expanded={Boolean(audioMenuAnchor)}
+                    onClick={event => resolveAudioTracks(singlePlayer, event.currentTarget)}
+                  >
+                    {isResolvingAudio || isResolvingPlayers ? (
+                      <CircularProgress size={20} color='inherit' />
+                    ) : (
+                      <PlayArrowIcon />
+                    )}
+                    <span>{t('Play')}</span>
+                  </StyledButton>
+                  <Menu
+                    anchorEl={audioMenuAnchor}
+                    open={Boolean(audioMenuAnchor)}
+                    onClose={() => setAudioMenuAnchor(null)}
+                    getContentAnchorEl={null}
+                    anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                    transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+                    PaperProps={{ style: { maxHeight: '65vh', width: 420, maxWidth: 'calc(100vw - 32px)' } }}
+                  >
+                    {audioMenuTracks.map((track, ordinal) => {
+                      const label = audioTrackLabel(track, ordinal)
+                      const index = probeTrackValue(track, 'Index') ?? ordinal
+                      return (
+                        <MenuItem key={index} onClick={() => selectAudioTrack(track, ordinal)}>
+                          <ListItemIcon style={{ minWidth: 34 }}>
+                            <AudiotrackIcon fontSize='small' />
+                          </ListItemIcon>
+                          <ListItemText primary={label.primary} secondary={label.secondary} />
+                        </MenuItem>
+                      )
+                    })}
+                  </Menu>
+                </>
+              ) : (
+                <VideoPlayer
+                  title={title}
+                  videoSrc={singlePlayer.videoSrc}
+                  downloadSrc={singlePlayer.downloadSrc}
+                  captionSrc={getVideoCaption(singlePlayer.path)}
+                  heartbeatSrc={singlePlayer.heartbeatSrc}
+                  onNotSupported={() => markPlayerUnsupported(singlePlayer.key)}
+                />
+              )
+            ) : players.length > 1 && availablePlayers.length ? (
               <>
                 <StyledButton
-                  ref={audioButtonRef}
-                  disabled={isResolvingAudio || isResolvingPlayers}
+                  ref={episodeButtonRef}
                   aria-haspopup='menu'
-                  aria-expanded={Boolean(audioMenuAnchor)}
-                  onClick={event => resolveAudioTracks(singlePlayer, event.currentTarget)}
+                  aria-expanded={Boolean(episodeMenuAnchor)}
+                  onClick={event => setEpisodeMenuAnchor(event.currentTarget)}
                 >
-                  {isResolvingAudio || isResolvingPlayers ? (
-                    <CircularProgress size={20} color='inherit' />
-                  ) : (
-                    <PlayArrowIcon />
-                  )}
+                  <PlayArrowIcon />
                   <span>{t('Play')}</span>
                 </StyledButton>
                 <Menu
-                  anchorEl={audioMenuAnchor}
-                  open={Boolean(audioMenuAnchor)}
-                  onClose={() => setAudioMenuAnchor(null)}
+                  anchorEl={episodeMenuAnchor}
+                  open={Boolean(episodeMenuAnchor)}
+                  onClose={() => setEpisodeMenuAnchor(null)}
                   getContentAnchorEl={null}
                   anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                   transformOrigin={{ vertical: 'top', horizontal: 'left' }}
                   PaperProps={{ style: { maxHeight: '65vh', width: 420, maxWidth: 'calc(100vw - 32px)' } }}
                 >
-                  {audioMenuTracks.map((track, ordinal) => {
-                    const label = audioTrackLabel(track, ordinal)
-                    const index = probeTrackValue(track, 'Index') ?? ordinal
-                    return (
-                      <MenuItem key={index} onClick={() => selectAudioTrack(track, ordinal)}>
-                        <ListItemIcon style={{ minWidth: 34 }}>
-                          <AudiotrackIcon fontSize='small' />
-                        </ListItemIcon>
-                        <ListItemText primary={label.primary} secondary={label.secondary} />
-                      </MenuItem>
-                    )
-                  })}
+                  {!currentHistory?.ids && (
+                    <MenuItem disabled role='presentation' style={{ padding: '4px 16px' }}>
+                      <div
+                        role='status'
+                        aria-label={`${t('Viewed')}: ${t(currentHistory?.failed ? 'Error' : 'Loading')}`}
+                        style={{ display: 'flex' }}
+                      >
+                        {currentHistory?.failed ? (
+                          <ErrorOutlineIcon fontSize='small' />
+                        ) : (
+                          <CircularProgress size={20} />
+                        )}
+                      </div>
+                    </MenuItem>
+                  )}
+                  {availablePlayers.map(player => (
+                    <MenuItem
+                      key={player.key}
+                      onClick={() => {
+                        setEpisodeMenuAnchor(null)
+                        setSelectedPlayer(player)
+                      }}
+                    >
+                      <ListItemIcon style={{ minWidth: 34 }}>
+                        {currentHistory?.ids?.includes(player.id) ? (
+                          <CheckIcon fontSize='small' role='img' aria-hidden={false} aria-label={t('Viewed')} />
+                        ) : (
+                          <PlayArrowIcon fontSize='small' />
+                        )}
+                      </ListItemIcon>
+                      <ListItemText primary={player.label} secondary={humanizeSize(player.length)} />
+                    </MenuItem>
+                  ))}
                 </Menu>
               </>
-            ) : (
-              <VideoPlayer
-                title={title}
-                videoSrc={singlePlayer.videoSrc}
-                downloadSrc={singlePlayer.downloadSrc}
-                captionSrc={getVideoCaption(singlePlayer.path)}
-                heartbeatSrc={singlePlayer.heartbeatSrc}
-                onNotSupported={() => markPlayerUnsupported(singlePlayer.key)}
-              />
-            )
-          ) : players.length > 1 && availablePlayers.length ? (
-            <>
-              <StyledButton
-                ref={episodeButtonRef}
-                aria-haspopup='menu'
-                aria-expanded={Boolean(episodeMenuAnchor)}
-                onClick={event => setEpisodeMenuAnchor(event.currentTarget)}
-              >
-                <PlayArrowIcon />
+            ) : gstRuntime.built_in && !playerResolveFailed && players.length === 0 ? (
+              <StyledButton disabled={isResolvingPlayers} onClick={resolvePlayers}>
+                {isResolvingPlayers ? <CircularProgress size={20} color='inherit' /> : <PlayArrowIcon />}
                 <span>{t('Play')}</span>
               </StyledButton>
-              <Menu
-                anchorEl={episodeMenuAnchor}
-                open={Boolean(episodeMenuAnchor)}
-                onClose={() => setEpisodeMenuAnchor(null)}
-                getContentAnchorEl={null}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-                transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-                PaperProps={{ style: { maxHeight: '65vh', width: 420, maxWidth: 'calc(100vw - 32px)' } }}
+            ) : (
+              <StyledButton
+                onClick={() => {
+                  window.open(fullPlaylistLink, '_blank')
+                }}
               >
-                {!currentHistory?.ids && (
-                  <MenuItem disabled role='presentation' style={{ padding: '4px 16px' }}>
-                    <div
-                      role='status'
-                      aria-label={`${t('Viewed')}: ${t(currentHistory?.failed ? 'Error' : 'Loading')}`}
-                      style={{ display: 'flex' }}
-                    >
-                      {currentHistory?.failed ? <ErrorOutlineIcon fontSize='small' /> : <CircularProgress size={20} />}
-                    </div>
-                  </MenuItem>
-                )}
-                {availablePlayers.map(player => (
-                  <MenuItem
-                    key={player.key}
-                    onClick={() => {
-                      setEpisodeMenuAnchor(null)
-                      setSelectedPlayer(player)
-                    }}
-                  >
-                    <ListItemIcon style={{ minWidth: 34 }}>
-                      {currentHistory?.ids?.includes(player.id) ? (
-                        <CheckIcon fontSize='small' role='img' aria-hidden={false} aria-label={t('Viewed')} />
-                      ) : (
-                        <PlayArrowIcon fontSize='small' />
-                      )}
-                    </ListItemIcon>
-                    <ListItemText primary={player.label} secondary={humanizeSize(player.length)} />
-                  </MenuItem>
-                ))}
-              </Menu>
-            </>
-          ) : gstRuntime.built_in && !playerResolveFailed && players.length === 0 ? (
-            <StyledButton disabled={isResolvingPlayers} onClick={resolvePlayers}>
-              {isResolvingPlayers ? <CircularProgress size={20} color='inherit' /> : <PlayArrowIcon />}
-              <span>{t('Play')}</span>
-            </StyledButton>
-          ) : playerLink ? (
-            <StyledButton
-              onClick={() => {
-                window.location.href = playerLink
-              }}
+                <PlayArrowIcon />
+                <span>{t('Playlist')}</span>
+              </StyledButton>
+            )}
+
+            {selectedPlayer && (
+              <VideoPlayer
+                key={selectedPlayer.key}
+                title={selectedPlayer.playerTitle || selectedPlayer.label}
+                videoSrc={selectedPlayer.videoSrc}
+                downloadSrc={selectedPlayer.downloadSrc}
+                captionSrc={selectedPlayer.hls ? '' : getVideoCaption(selectedPlayer.path)}
+                hls={selectedPlayer.hls}
+                heartbeatSrc={selectedPlayer.heartbeatSrc}
+                initiallyOpen
+                showTrigger={false}
+                onClose={() => setSelectedPlayer(null)}
+                onNotSupported={() => markPlayerUnsupported(selectedPlayer.key)}
+              />
+            )}
+
+            <IconAction
+              type='button'
+              aria-label={t('More')}
+              title={t('More')}
+              aria-haspopup='menu'
+              aria-expanded={Boolean(moreMenuAnchor)}
+              onClick={event => setMoreMenuAnchor(event.currentTarget)}
             >
-              <LaunchIcon />
-              <span>{t('OpenInPlayer')}</span>
-            </StyledButton>
-          ) : (
-            <StyledButton
-              onClick={() => {
-                window.open(fullPlaylistLink, '_blank')
-              }}
-            >
-              <PlayArrowIcon />
-              <span>{t('Playlist')}</span>
-            </StyledButton>
-          )}
-
-          {selectedPlayer && (
-            <VideoPlayer
-              key={selectedPlayer.key}
-              title={selectedPlayer.playerTitle || selectedPlayer.label}
-              videoSrc={selectedPlayer.videoSrc}
-              downloadSrc={selectedPlayer.downloadSrc}
-              captionSrc={selectedPlayer.hls ? '' : getVideoCaption(selectedPlayer.path)}
-              hls={selectedPlayer.hls}
-              heartbeatSrc={selectedPlayer.heartbeatSrc}
-              initiallyOpen
-              showTrigger={false}
-              onClose={() => setSelectedPlayer(null)}
-              onNotSupported={() => markPlayerUnsupported(selectedPlayer.key)}
-            />
-          )}
-
-          <StyledButton onClick={() => dropTorrent(torrent)}>
-            <CloseIcon />
-            <span>{t('Drop')}</span>
-          </StyledButton>
-
-          <StyledButton onClick={openDeleteTorrentAlert}>
-            <DeleteIcon />
-            <span>{t('Delete')}</span>
-          </StyledButton>
-        </TorrentCardButtons>
+              <MoreHorizIcon />
+            </IconAction>
+          </TorrentCardButtons>
+        </TorrentCardPoster>
 
         <TorrentCardDescription>
-          <div className='description-title-wrapper'>
-            <div className='description-section-name'>
-              {category ? (catIndex >= 0 ? t(catArray.name) : category) : t('Name')}
-            </div>
-            <div className='description-torrent-title'>{parsedTitle}</div>
-          </div>
-
-          <div className='description-statistics-wrapper'>
-            <div className='description-statistics-element-wrapper'>
-              <div className='description-section-name'>
-                <StatusIndicator stat={stat} />
-                {t('Size')}
-              </div>
-              <div className='description-statistics-element-value'>{torrentSize > 0 && humanizeSize(torrentSize)}</div>
-            </div>
-
-            <div className='description-statistics-element-wrapper'>
-              <div className='description-section-name'>{t('Speed')}</div>
-              <div className='description-statistics-element-value'>
-                {downloadSpeed > 0 ? humanizeSpeed(downloadSpeed) : '---'}
-              </div>
-            </div>
-
-            <div className='description-statistics-element-wrapper'>
-              <div className='description-section-name'>{t('Peers')}</div>
-              <div className='description-statistics-element-value'>{getPeerString(torrent) || '---'}</div>
-            </div>
+          <button type='button' className='description-torrent-title' onClick={openDetailedInfo}>
+            {parsedTitle || name || title}
+          </button>
+          <div className='description-meta'>
+            {[
+              category ? (catIndex >= 0 ? t(catArray.name) : category) : '',
+              torrentSize > 0 ? humanizeSize(torrentSize) : '',
+              downloadSpeed > 0 ? `↓ ${humanizeSpeed(downloadSpeed)}` : getPeerString(torrent) || '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </div>
         </TorrentCardDescription>
+
+        <Menu
+          anchorEl={moreMenuAnchor}
+          open={Boolean(moreMenuAnchor)}
+          onClose={() => setMoreMenuAnchor(null)}
+          getContentAnchorEl={null}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        >
+          <MenuItem
+            onClick={() => {
+              setMoreMenuAnchor(null)
+              openDetailedInfo()
+            }}
+          >
+            <ListItemIcon style={{ minWidth: 34 }}>
+              <InfoIcon fontSize='small' />
+            </ListItemIcon>
+            <ListItemText primary={t('Details')} />
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              setMoreMenuAnchor(null)
+              handleClickOpenEditDialog()
+            }}
+          >
+            <ListItemIcon style={{ minWidth: 34 }}>
+              <EditIcon fontSize='small' />
+            </ListItemIcon>
+            <ListItemText primary={t('Edit')} />
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              setMoreMenuAnchor(null)
+              dropTorrent(torrent)
+            }}
+          >
+            <ListItemIcon style={{ minWidth: 34 }}>
+              <CloseIcon fontSize='small' />
+            </ListItemIcon>
+            <ListItemText primary={t('Drop')} />
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              setMoreMenuAnchor(null)
+              openDeleteTorrentAlert()
+            }}
+          >
+            <ListItemIcon style={{ minWidth: 34 }}>
+              <DeleteIcon fontSize='small' />
+            </ListItemIcon>
+            <ListItemText primary={t('Delete')} />
+          </MenuItem>
+        </Menu>
       </TorrentCard>
 
       <StyledDialog
@@ -695,11 +740,7 @@ export const StatusIndicator = ({ stat }) => {
     [IN_DB]: '#9E9E9E',
   }
 
-  return (
-    <span className='description-status-wrapper'>
-      <StatusIndicators color={colors[stat]} title={values[stat]} />
-    </span>
-  )
+  return <StatusIndicators color={colors[stat]} title={values[stat]} role='img' aria-label={values[stat]} />
 }
 
 export default memo(Torrent, (prev, next) => {

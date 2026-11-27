@@ -10,6 +10,7 @@ import {
   Sort as SortIcon,
   SortByAlpha as SortByAlphaIcon,
   Search as SearchIcon,
+  Add as AddIcon,
 } from '@material-ui/icons'
 import { echoHost } from 'utils/Hosts'
 import Div100vh from 'react-div-100vh'
@@ -26,8 +27,10 @@ import GlobalStyle from 'style/GlobalStyle'
 import { /* lightTheme, */ THEME_MODES, useMaterialUITheme } from 'style/materialUISetup'
 import getStyledComponentsTheme from 'style/getStyledComponentsTheme'
 import SearchDialog from 'components/Search/SearchDialog'
+import AddDialog from 'components/Add/AddDialog'
+import { useTranslation } from 'react-i18next'
 
-import { AppWrapper, AppHeader, HeaderToggle, StyledIconButton, SidebarOverlay } from './style'
+import { AppWrapper, AppHeader, HeaderToggle, HeaderAddButton, StyledIconButton, SidebarOverlay } from './style'
 import Sidebar from './Sidebar'
 import PWAFooter from './PWAFooter'
 import { PWAInstallationGuide } from './PWAInstallationGuide'
@@ -40,6 +43,8 @@ export default function App() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [isDonationDialogOpen, setIsDonationDialogOpen] = useState(false)
   const [isSearchDialogOpen, setIsSearchDialogOpen] = useState(false)
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const { t } = useTranslation()
   const [torrServerVersion, setTorrServerVersion] = useState('')
 
   const [isDarkMode, currentThemeMode, updateThemeMode, muiTheme] = useMaterialUITheme()
@@ -80,17 +85,31 @@ export default function App() {
                   </StyledIconButton>
 
                   <Typography variant='h6' noWrap>
-                    TorrServer {torrServerVersion}
+                    <span className='app-title'>TorrServer</span>
+                    <span className='app-version'>{torrServerVersion}</span>
                   </Typography>
 
                   <div
                     style={{
                       justifySelf: 'end',
                       display: 'grid',
-                      gridTemplateColumns: isStandaloneApp ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)',
-                      gap: '10px',
+                      gridAutoFlow: 'column',
+                      alignItems: 'center',
+                      gap: '4px',
                     }}
                   >
+                    {!isStandaloneApp && (
+                      <HeaderAddButton
+                        type='button'
+                        disabled={isOffline || isLoading}
+                        onClick={() => setIsAddDialogOpen(true)}
+                        aria-label={t('AddFromLink')}
+                      >
+                        <AddIcon />
+                        <span>{t('Add')}</span>
+                      </HeaderAddButton>
+                    )}
+
                     {isStandaloneApp && (
                       <HeaderToggle onClick={() => setIsSearchDialogOpen(true)}>
                         <SearchIcon />
@@ -155,6 +174,7 @@ export default function App() {
                   isLoading={isLoading}
                   sortABC={sortABC}
                   sortCategory={globalCategoryFilter}
+                  setSortCategory={setGlobalFilterCategory}
                 />
 
                 <PWAFooter
@@ -170,6 +190,8 @@ export default function App() {
                 {/* <MuiThemeProvider theme={lightTheme}> */}
                 {isDonationDialogOpen && <DonateDialog onClose={() => setIsDonationDialogOpen(false)} />}
                 {/* </MuiThemeProvider> */}
+
+                {isAddDialogOpen && <AddDialog handleClose={() => setIsAddDialogOpen(false)} />}
 
                 {isSearchDialogOpen && <SearchDialog handleClose={() => setIsSearchDialogOpen(false)} />}
 
