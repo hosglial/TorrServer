@@ -281,21 +281,20 @@ func containsName(path, name string) bool {
 }
 
 func searchLastPlayed(tor *state.TorrentStatus) int {
-	viewed := sets.ListViewed(tor.Hash)
-	if len(viewed) == 0 {
-		return -1
+	lastViewedIndex := sets.GetLastPlayed(tor.Hash)
+	if lastViewedIndex == -1 {
+		viewed := sets.ListViewed(tor.Hash)
+		if len(viewed) == 0 {
+			return -1
+		}
+		sort.Slice(viewed, func(i, j int) bool {
+			return viewed[i].FileIndex > viewed[j].FileIndex
+		})
+		lastViewedIndex = viewed[0].FileIndex
 	}
-	sort.Slice(viewed, func(i, j int) bool {
-		return viewed[i].FileIndex > viewed[j].FileIndex
-	})
-
-	lastViewedIndex := viewed[0].FileIndex
 
 	for i, stat := range tor.FileStats {
 		if stat.Id == lastViewedIndex {
-			if i >= len(tor.FileStats) {
-				return -1
-			}
 			return i
 		}
 	}

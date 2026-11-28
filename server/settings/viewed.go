@@ -10,6 +10,39 @@ type Viewed struct {
 	Hash      string  `json:"hash"`
 	FileIndex int     `json:"file_index"`
 	TimeCode  float64 `json:"timecode"`
+	// Last marks the file opened most recently, which is where watching continues.
+	// Viewed marks alone can't tell that: a rewatch from the start leaves the old
+	// marks further down the list.
+	Last bool `json:"last,omitempty"`
+}
+
+// The xpath starts with "Viewed", so the router keeps it in the same storage as the marks.
+const lastPlayedXPath = "ViewedLast"
+
+type lastPlayed struct {
+	FileIndex int `json:"file_index"`
+}
+
+// GetLastPlayed returns the index of the file opened last in the torrent, or -1.
+func GetLastPlayed(hash string) int {
+	var lp lastPlayed
+	if buf := tdb.Get(lastPlayedXPath, hash); len(buf) == 0 || json.Unmarshal(buf, &lp) != nil {
+		return -1
+	}
+	return lp.FileIndex
+}
+
+// SetLastPlayed records the file as opened last. Players reconnect on every seek, so an
+// unchanged index is not written again.
+func SetLastPlayed(hash string, fileIndex int) {
+	if GetLastPlayed(hash) == fileIndex {
+		return
+	}
+	buf, err := json.Marshal(lastPlayed{FileIndex: fileIndex})
+	if err != nil {
+		return
+	}
+	tdb.Set(lastPlayedXPath, hash, buf)
 }
 
 func readIndexes(buf []byte) map[int]float64 {
@@ -45,6 +78,9 @@ func SetViewed(vv *Viewed) {
 func RemViewed(vv *Viewed) {
 	buf := tdb.Get("Viewed", vv.Hash)
 	m := readIndexes(buf)
+	if vv.FileIndex == -1 || GetLastPlayed(vv.Hash) == vv.FileIndex {
+		tdb.Rem(lastPlayedXPath, vv.Hash)
+	}
 	if vv.FileIndex != -1 {
 		delete(m, vv.FileIndex)
 		buf, err := json.Marshal(m)
@@ -63,9 +99,10 @@ func ListViewed(hash string) []*Viewed {
 			return []*Viewed{}
 		}
 		m := readIndexes(buf)
+		last := GetLastPlayed(hash)
 		var ret []*Viewed
 		for i, tc := range m {
-			ret = append(ret, &Viewed{Hash: hash, FileIndex: i, TimeCode: tc})
+			ret = append(ret, &Viewed{Hash: hash, FileIndex: i, TimeCode: tc, Last: i == last})
 		}
 		return ret
 	} else {

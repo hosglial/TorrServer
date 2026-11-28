@@ -43,6 +43,7 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
   const [isLoading, setIsLoading] = useState(true)
   const [isDetailedCacheView, setIsDetailedCacheView] = useState(false)
   const [viewedFileList, setViewedFileList] = useState()
+  const [lastPlayedId, setLastPlayedId] = useState()
   const [playableFileList, setPlayableFileList] = useState()
   const [seasonAmount, setSeasonAmount] = useState(null)
   const [selectedSeason, setSelectedSeason] = useState()
@@ -98,6 +99,7 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
       if (data) {
         const lst = data.map(itm => itm.file_index).sort((a, b) => a - b)
         setViewedFileList(lst)
+        setLastPlayedId(data.find(itm => itm.last)?.file_index)
       } else setViewedFileList()
     })
   }, [hash])
@@ -189,6 +191,7 @@ export default function DialogTorrentDetailsContent({ closeDialog, torrent }) {
                 <TorrentFunctions
                   hash={hash}
                   viewedFileList={viewedFileList}
+                  lastPlayedId={lastPlayedId}
                   playableFileList={playableFileList}
                   name={name}
                   title={title}

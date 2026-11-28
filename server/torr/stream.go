@@ -132,6 +132,7 @@ func (t *Torrent) Stream(fileID int, req *http.Request, resp http.ResponseWriter
 			FileIndex: fileID,
 		})
 	}
+	sets.SetLastPlayed(t.Hash().HexString(), fileID)
 
 	// Set response headers
 	resp.Header().Set("Connection", "close")
