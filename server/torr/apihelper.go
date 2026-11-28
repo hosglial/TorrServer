@@ -375,3 +375,32 @@ func Preload(torr *Torrent, index int) {
 	}
 	torr.Preload(index, size)
 }
+
+// SetPoster stores an automatically found poster for a torrent that has none. It never
+// replaces a poster set by the user and does not start the torrent. Reports whether it stored it.
+func SetPoster(hashHex, poster string) bool {
+	if sets.ReadOnly || poster == "" {
+		return false
+	}
+	hash, ok := hashFromHex(hashHex)
+	if !ok {
+		return false
+	}
+	for _, db := range sets.ListTorrent() {
+		if db.InfoHash != hash {
+			continue
+		}
+		if db.Poster != "" {
+			return false
+		}
+		db.Poster = poster
+		sets.AddTorrent(db)
+		if bts != nil {
+			if t := bts.GetTorrent(hash); t != nil && t.Poster == "" {
+				t.Poster = poster
+			}
+		}
+		return true
+	}
+	return false
+}

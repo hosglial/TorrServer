@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"server/posters"
 	"strconv"
 	"strings"
 	"sync"
@@ -77,6 +78,7 @@ func Start() error {
 	}
 	// remove old disk caches
 	go cleanCache()
+	posters.Run()
 	// set settings http and https ports. Start web server.
 	settings.Port = settings.Args.Port
 	settings.SslPort = settings.Args.SslPort

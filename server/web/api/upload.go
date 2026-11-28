@@ -3,6 +3,7 @@ package api
 import (
 	"mime/multipart"
 	"net/http"
+	"server/posters"
 
 	"server/log"
 	set "server/settings"
@@ -106,6 +107,7 @@ func torrentUpload(c *gin.Context) {
 
 			if save {
 				torr.SaveTorrentToDB(t)
+				posters.Kick() // look up a poster for it if it has none
 			}
 		}(tor)
 

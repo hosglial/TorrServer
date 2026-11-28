@@ -1,6 +1,7 @@
 package api
 
 import (
+	"server/posters"
 	config "server/settings"
 	"server/web/auth"
 
@@ -65,6 +66,8 @@ func SetupRoute(route gin.IRouter) {
 	authorized.POST("/storage/settings", UpdateStorageSettings)
 	// TMDB settings endpoint
 	authorized.GET("/tmdb/settings", tmdbSettings)
+	// Posters: public like playlists, so players and TV apps load them without auth
+	route.GET("/poster/:hash", posters.Serve)
 	// GStreamer
 	authorized.GET("/gst/settings", GetGStreamerSettings)
 	authorized.POST("/gst/settings", UpdateGStreamerSettings)

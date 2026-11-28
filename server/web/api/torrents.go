@@ -2,6 +2,7 @@ package api
 
 import (
 	"net/http"
+	"server/posters"
 	"strings"
 
 	"server/torrshash"
@@ -151,6 +152,7 @@ func addTorrent(req torrReqJS, c *gin.Context) {
 
 		if req.SaveToDB {
 			torr.SaveTorrentToDB(tor)
+			posters.Kick() // look up a poster for it if it has none
 		}
 	}()
 
