@@ -33,6 +33,37 @@ export const TorrentCardButtons = styled.div`
   }
 `
 
+// "More" sits in the poster's top-right corner, shown with the action buttons
+export const CardMoreAction = styled.button`
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s, opacity 0.18s ease;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  :hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    opacity: 0;
+  }
+`
+
 export const TorrentCardPoster = styled.div`
   ${({ isPoster, theme: { ui } }) => css`
     position: relative;
@@ -103,6 +134,10 @@ export const TorrentCardPoster = styled.div`
         ${TorrentCardButtons} {
           opacity: 1;
           transform: none;
+        }
+
+        ${CardMoreAction} {
+          opacity: 1;
         }
       }
 
@@ -245,7 +280,7 @@ export const StatusIndicators = styled.span`
   ${({ color }) => css`
     position: absolute;
     top: 8px;
-    right: 8px;
+    left: 8px;
     width: 10px;
     height: 10px;
     border-radius: 50%;

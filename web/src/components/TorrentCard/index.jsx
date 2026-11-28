@@ -57,7 +57,7 @@ import {
 import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
 
 import {
-  IconAction,
+  CardMoreAction,
   StatusIndicators,
   StyledButton,
   TorrentCard,
@@ -455,6 +455,17 @@ const Torrent = ({ torrent, viewed }) => {
 
           <StatusIndicator stat={stat} />
 
+          <CardMoreAction
+            type='button'
+            aria-label={t('More')}
+            title={t('More')}
+            aria-haspopup='menu'
+            aria-expanded={Boolean(moreMenuAnchor)}
+            onClick={event => setMoreMenuAnchor(event.currentTarget)}
+          >
+            <MoreHorizIcon />
+          </CardMoreAction>
+
           <TorrentCardButtons>
             {isVlcUsed && showQuickVlcButton && singlePlayer && (
               <StyledButton onClick={openSingleFileInVlc} title={t('SettingsDialog.UseVLC')}>
@@ -615,16 +626,6 @@ const Torrent = ({ torrent, viewed }) => {
               />
             )}
 
-            <IconAction
-              type='button'
-              aria-label={t('More')}
-              title={t('More')}
-              aria-haspopup='menu'
-              aria-expanded={Boolean(moreMenuAnchor)}
-              onClick={event => setMoreMenuAnchor(event.currentTarget)}
-            >
-              <MoreHorizIcon />
-            </IconAction>
           </TorrentCardButtons>
         </TorrentCardPoster>
 
