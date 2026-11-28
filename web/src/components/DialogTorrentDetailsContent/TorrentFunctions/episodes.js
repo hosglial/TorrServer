@@ -85,6 +85,16 @@ export const getEpisodes = (playableFileList, { includeSamples = false } = {}) =
       byPath(a.path, b.path),
   )
 
+// Where watching continues: the file opened last, or, without that record (older servers,
+// marks set by hand), the furthest viewed episode. -1 when nothing was watched.
+export const resumePosition = (episodes, viewedIds, lastPlayedId) => {
+  const viewed = new Set(viewedIds || [])
+  if (!viewed.size) return -1
+  const lastPlayed = viewed.has(lastPlayedId) ? episodes.findIndex(({ id }) => id === lastPlayedId) : -1
+  if (lastPlayed >= 0) return lastPlayed
+  return episodes.reduce((last, { id }, position) => (viewed.has(id) ? position : last), -1)
+}
+
 const pad = n => String(n).padStart(2, '0')
 
 export const episodeLabel = episode => {

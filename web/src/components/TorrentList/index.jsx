@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import axios from 'axios'
+import { viewedHost } from 'utils/Hosts'
 import { useTranslation } from 'react-i18next'
 import TorrentCard from 'components/TorrentCard'
 import CircularProgress from '@material-ui/core/CircularProgress'
@@ -13,6 +15,29 @@ import { ListToolbar, SearchField, CategoryChips, CategoryChip } from './style'
 export default function TorrentList({ isOffline, isLoading, sortABC, torrents, sortCategory, setSortCategory }) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
+  const [viewedByHash, setViewedByHash] = useState({})
+
+  // Viewed marks of all torrents for the cards' Continue button. Refreshed when the page
+  // comes back into view, e.g. after watching in VLC.
+  useEffect(() => {
+    const load = () =>
+      axios.post(viewedHost(), { action: 'list' }).then(
+        ({ data }) => {
+          const byHash = {}
+          ;(Array.isArray(data) ? data : []).forEach(({ hash, file_index: id, last }) => {
+            const entry = byHash[hash] || (byHash[hash] = { ids: [], last: undefined })
+            entry.ids.push(id)
+            if (last) entry.last = id
+          })
+          setViewedByHash(byHash)
+        },
+        () => {},
+      )
+    const onVisible = () => document.visibilityState === 'visible' && load()
+    load()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
   const sortedTorrents = useMemo(() => {
     if (!torrents) return []
     const query = search.trim().toLowerCase()
@@ -100,7 +125,7 @@ export default function TorrentList({ isOffline, isLoading, sortABC, torrents, s
 
       <TorrentGrid>
         {sortedTorrents.map(torrent => (
-          <TorrentCard key={torrent.hash} torrent={torrent} />
+          <TorrentCard key={torrent.hash} torrent={torrent} viewed={viewedByHash[torrent.hash]} />
         ))}
       </TorrentGrid>
     </TorrentListWrapper>

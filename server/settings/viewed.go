@@ -114,8 +114,9 @@ func ListViewed(hash string) []*Viewed {
 				continue
 			}
 			m := readIndexes(buf)
+			last := GetLastPlayed(key)
 			for i, tc := range m {
-				ret = append(ret, &Viewed{Hash: key, FileIndex: i, TimeCode: tc})
+				ret = append(ret, &Viewed{Hash: key, FileIndex: i, TimeCode: tc, Last: i == last})
 			}
 		}
 		return ret

@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
 import { externalPlayerLink } from 'utils/Utils'
 
-import { episodeLabel, getEpisodes } from './episodes'
+import { episodeLabel, getEpisodes, resumePosition } from './episodes'
 import { ContinueBlock, ContinueButtons, ContinueButton, ContinueNote, SecondaryActions } from './style'
 
 const fileName = path => path.split('\\').pop().split('/').pop()
@@ -43,14 +43,10 @@ const TorrentFunctions = memo(
     const viewed = useMemo(() => new Set(viewedFileList || []), [viewedFileList])
     const watchedCount = useMemo(() => episodes.filter(({ id }) => viewed.has(id)).length, [episodes, viewed])
 
-    // Continue from the file opened last. Without that record (older servers, marks set by
-    // hand) fall back to the furthest viewed episode.
-    const lastViewedPosition = useMemo(() => {
-      if (!viewed.size) return -1
-      const lastPlayed = viewed.has(lastPlayedId) ? episodes.findIndex(({ id }) => id === lastPlayedId) : -1
-      if (lastPlayed >= 0) return lastPlayed
-      return episodes.reduce((last, { id }, position) => (viewed.has(id) ? position : last), -1)
-    }, [episodes, viewed, lastPlayedId])
+    const lastViewedPosition = useMemo(
+      () => resumePosition(episodes, viewedFileList, lastPlayedId),
+      [episodes, viewedFileList, lastPlayedId],
+    )
 
     const resumeEpisode = lastViewedPosition >= 0 ? episodes[lastViewedPosition] : null
     const nextEpisode = lastViewedPosition >= 0 ? episodes[lastViewedPosition + 1] : null

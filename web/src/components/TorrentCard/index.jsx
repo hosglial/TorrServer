@@ -19,7 +19,7 @@ import {
   initialOf,
   removeRedundantCharacters,
 } from 'utils/Utils'
-import { episodeTitle, getEpisodes } from 'components/DialogTorrentDetailsContent/TorrentFunctions/episodes'
+import { episodeLabel, episodeTitle, getEpisodes, resumePosition } from 'components/DialogTorrentDetailsContent/TorrentFunctions/episodes'
 import { playlistTorrHost, streamHost, torrentsHost, viewedHost } from 'utils/Hosts'
 import DialogTorrentDetailsContent from 'components/DialogTorrentDetailsContent'
 import Dialog from '@material-ui/core/Dialog'
@@ -152,7 +152,7 @@ const sameFileList = (left, right) => {
   )
 }
 
-const Torrent = ({ torrent }) => {
+const Torrent = ({ torrent, viewed }) => {
   const { t } = useTranslation()
   const [isDetailedInfoOpened, setIsDetailedInfoOpened] = useState(false)
   const [isDeleteTorrentOpened, setIsDeleteTorrentOpened] = useState(false)
@@ -296,6 +296,24 @@ const Torrent = ({ torrent }) => {
   const players = getEpisodes(playableVideoList, { includeSamples: true }).map(createPlayer)
   const availablePlayers = players.filter(player => !unsupportedPlayers[player.key])
   const singlePlayer = players.length === 1 ? players[0] : null
+
+  // A series with watching history gets Continue instead of the player button: VLC / IINA
+  // on Apple devices start the playlist from that episode, elsewhere the built-in player opens.
+  const resumePlayer = (() => {
+    if (players.length < 2) return null
+    const player = players[resumePosition(players, viewed?.ids, viewed?.last)]
+    return player && (playerLink || !unsupportedPlayers[player.key]) ? player : null
+  })()
+  const openResume = () => {
+    if (!playerLink) {
+      setSelectedPlayer(resumePlayer)
+      return
+    }
+    const playlist = `${playlistTorrHost()}/${encodeURIComponent(parsedTitle || 'file')}.m3u?link=${hash}&index=${
+      resumePlayer.id
+    }&m3u`
+    window.location.href = externalPlayerLink(externalLink(playlist, mediaBase).href)
+  }
   const audioMenuTracks = audioMenuPlayer ? audioTracksByFile[audioMenuPlayer.id] || [] : []
 
   const openSingleFileInVlc = () => {
@@ -445,7 +463,13 @@ const Torrent = ({ torrent }) => {
               </StyledButton>
             )}
 
-            {playerLink ? (
+            {resumePlayer ? (
+              <StyledButton onClick={openResume} title={resumePlayer.label}>
+                <PlayArrowIcon />
+                <span>{t('Continue')}</span>
+                {resumePlayer.episode !== undefined && <span className='episode'>{episodeLabel(resumePlayer)}</span>}
+              </StyledButton>
+            ) : playerLink ? (
               <StyledButton
                 onClick={() => {
                   window.location.href = playerLink
@@ -756,6 +780,7 @@ export default memo(Torrent, (prev, next) => {
     p.torrent_size === n.torrent_size &&
     p.download_speed === n.download_speed &&
     p.data === n.data &&
-    sameFileList(p.file_stats, n.file_stats)
+    sameFileList(p.file_stats, n.file_stats) &&
+    prev.viewed === next.viewed
   )
 })

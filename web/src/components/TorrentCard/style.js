@@ -193,6 +193,14 @@ export const StyledButton = styled.button`
       white-space: nowrap;
     }
 
+    .episode {
+      flex: none;
+      margin-left: 2px;
+      font-weight: 500;
+      opacity: 0.75;
+      font-variant-numeric: tabular-nums;
+    }
+
     :hover {
       background: ${ui.accentHover};
     }
