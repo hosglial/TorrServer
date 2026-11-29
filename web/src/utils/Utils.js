@@ -176,9 +176,19 @@ export const initialOf = text => ((text || '').match(/[\p{L}\p{N}]/u)?.[0] || '?
 
 // Link that opens a playlist in the external player: VLC on iPhone/iPad, IINA on macOS.
 // null elsewhere (the page plays in the browser or downloads the playlist instead).
-export const externalPlayerLink = absoluteUrl => {
+// mpv options of the audio and subtitle choice of a series (TorrServer /tracks/{hash}).
+// mpv numbers tracks of each kind from 1 in file order, like the choice's index.
+const mpvTrackOptions = tracks => {
+  const options = []
+  if (tracks?.audio?.index > 0) options.push(['aid', tracks.audio.index])
+  if (tracks?.sub?.off) options.push(['sid', 'no'])
+  else if (tracks?.sub?.index > 0) options.push(['sid', tracks.sub.index])
+  return options.map(([name, value]) => `&mpv_${name}=${value}`).join('')
+}
+
+export const externalPlayerLink = (absoluteUrl, tracks) => {
   const { isMac, isIOS } = detectApplePlatform()
   if (isIOS) return `vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(absoluteUrl)}`
-  if (isMac) return `iina://weblink?url=${encodeURIComponent(absoluteUrl)}`
+  if (isMac) return `iina://weblink?url=${encodeURIComponent(absoluteUrl)}${mpvTrackOptions(tracks)}`
   return null
 }

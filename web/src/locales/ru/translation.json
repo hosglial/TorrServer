@@ -446,5 +446,12 @@
     "Warnings": "Предупреждения разбора:",
     "Whitelist": "Белый список IP",
     "WhitelistHint": "Пустой список отключает whitelist. Пример: local:127.0.0.1 или 10.0.0.0/8"
-  }
+  },
+  "AudioAndSubtitles": "Звук и субтитры",
+  "Audio": "Звук",
+  "Subtitles": "Субтитры",
+  "TrackPlayerDefault": "Как решит плеер",
+  "TrackOff": "Выключены",
+  "TracksReadError": "Не удалось прочитать дорожки",
+  "TracksHint": "Применяется к каждой серии: IINA на маке, VLC (сборка TorrServe) на ТВ"
 }

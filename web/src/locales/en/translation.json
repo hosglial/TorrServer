@@ -446,5 +446,12 @@
     "Warnings": "Parse warnings:",
     "Whitelist": "IP whitelist",
     "WhitelistHint": "Leave empty to disable whitelist. Example: local:127.0.0.1 or 10.0.0.0/8"
-  }
+  },
+  "AudioAndSubtitles": "Audio & subtitles",
+  "Audio": "Audio",
+  "Subtitles": "Subtitles",
+  "TrackPlayerDefault": "As the player decides",
+  "TrackOff": "Off",
+  "TracksReadError": "Could not read the tracks",
+  "TracksHint": "Used in every episode: IINA on a Mac, VLC (TorrServe build) on TV"
 }

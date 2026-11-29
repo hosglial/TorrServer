@@ -38,6 +38,7 @@ import {
 } from '@material-ui/core'
 import axios from 'axios'
 import ptt from 'parse-torrent-title'
+import { loadSeriesTracks } from 'utils/SeriesTracks'
 import { useTranslation } from 'react-i18next'
 import AddDialog from 'components/Add/AddDialog'
 import { StyledDialog } from 'style/CustomMaterialUiStyles'
@@ -260,6 +261,12 @@ const Torrent = ({ torrent, viewed }) => {
   // Apple devices open the playlist in VLC / IINA, continuing from the last watched file.
   const playerLink = externalPlayerLink(externalLink(`${fullPlaylistLink}&fromlast`, mediaBase).href)
 
+  // IINA gets the series' audio and subtitle choice with the playlist.
+  const openInPlayer = async url => {
+    const tracks = await loadSeriesTracks(hash)
+    window.location.href = externalPlayerLink(url, tracks)
+  }
+
   const detailedInfoDialogRef = useOnStandaloneAppOutsideClick(closeDetailedInfo)
   // main categories
   const catIndex = TORRENT_CATEGORIES.findIndex(e => e.key === category)
@@ -312,7 +319,7 @@ const Torrent = ({ torrent, viewed }) => {
     const playlist = `${playlistTorrHost()}/${encodeURIComponent(parsedTitle || 'file')}.m3u?link=${hash}&index=${
       resumePlayer.id
     }&m3u`
-    window.location.href = externalPlayerLink(externalLink(playlist, mediaBase).href)
+    openInPlayer(externalLink(playlist, mediaBase).href)
   }
   const audioMenuTracks = audioMenuPlayer ? audioTracksByFile[audioMenuPlayer.id] || [] : []
 
@@ -482,9 +489,7 @@ const Torrent = ({ torrent, viewed }) => {
               </StyledButton>
             ) : playerLink ? (
               <StyledButton
-                onClick={() => {
-                  window.location.href = playerLink
-                }}
+                onClick={() => openInPlayer(externalLink(`${fullPlaylistLink}&fromlast`, mediaBase).href)}
               >
                 <LaunchIcon />
                 <span>{t('OpenInPlayer')}</span>

@@ -43,6 +43,9 @@ func SetupRoute(route gin.IRouter) {
 
 	authorized.POST("/viewed", viewed)
 
+	authorized.GET("/tracks/:hash", getTracks)
+	authorized.POST("/tracks/:hash", setTracks)
+
 	authorized.GET("/playlistall/all.m3u", allPlayList)
 
 	route.GET("/playlist", playList)

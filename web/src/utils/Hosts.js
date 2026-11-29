@@ -4,6 +4,8 @@ let torrserverHost = process.env.REACT_APP_SERVER_HOST || `${protocol}//${hostna
 
 export const torrentsHost = () => `${torrserverHost}/torrents`
 export const viewedHost = () => `${torrserverHost}/viewed`
+export const tracksHost = hash => `${torrserverHost}/tracks/${hash}`
+export const ffpHost = (hash, id) => `${torrserverHost}/ffp/${hash}/${id}`
 export const cacheHost = () => `${torrserverHost}/cache`
 export const torrentUploadHost = () => `${torrserverHost}/torrent/upload`
 export const settingsHost = () => `${torrserverHost}/settings`

@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { memo, useMemo } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { playlistTorrHost, torrentsHost, viewedHost } from 'utils/Hosts'
 import { CopyToClipboard } from 'react-copy-to-clipboard'
 import { Button } from '@material-ui/core'
@@ -12,13 +12,16 @@ import {
   FileCopy as FileCopyIcon,
   VisibilityOff as VisibilityOffIcon,
   Refresh as RefreshIcon,
+  Audiotrack as AudiotrackIcon,
 } from '@material-ui/icons'
 import ptt from 'parse-torrent-title'
 import { useTranslation } from 'react-i18next'
 import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
 import { externalPlayerLink } from 'utils/Utils'
+import { loadSeriesTracks } from 'utils/SeriesTracks'
 
 import { episodeLabel, getEpisodes, resumePosition } from './episodes'
+import TracksDialog from './TracksDialog'
 import { ContinueBlock, ContinueButtons, ContinueButton, ContinueNote, SecondaryActions } from './style'
 
 const fileName = path => path.split('\\').pop().split('/').pop()
@@ -33,12 +36,20 @@ const TorrentFunctions = memo(
     const playlistFrom = id => `${playlistTorrHost()}/${playlistName}.m3u?link=${hash}&index=${id}&m3u`
     const magnet = `magnet:?xt=urn:btih:${hash}&dn=${encodeURIComponent(name || title)}`
 
+    const [tracks, setTracks] = useState({})
+    const [tracksOpen, setTracksOpen] = useState(false)
+
     // VLC on iOS and IINA on macOS open the playlist directly; elsewhere the .m3u is downloaded.
-    const launchLink = link => externalPlayerLink(externalLink(link, mediaBase).href) || link
+    // IINA also gets the series' audio and subtitle choice.
+    const launchLink = link => externalPlayerLink(externalLink(link, mediaBase).href, tracks) || link
     const hasExternalPlayer = !!externalPlayerLink('')
 
     const episodes = useMemo(() => getEpisodes(playableFileList), [playableFileList])
     const isSeries = episodes.length > 1
+
+    useEffect(() => {
+      if (isSeries) loadSeriesTracks(hash).then(setTracks)
+    }, [hash, isSeries])
 
     const viewed = useMemo(() => new Set(viewedFileList || []), [viewedFileList])
     const watchedCount = useMemo(() => episodes.filter(({ id }) => viewed.has(id)).length, [episodes, viewed])
@@ -134,10 +145,26 @@ const TorrentFunctions = memo(
               {t('RemoveViews')}
             </Button>
           )}
+          {isSeries && (
+            <Button onClick={() => setTracksOpen(true)} variant='outlined' startIcon={<AudiotrackIcon />}>
+              {t('AudioAndSubtitles')}
+            </Button>
+          )}
           <Button onClick={dropTorrent} variant='outlined' startIcon={<RefreshIcon />}>
             {t('DropTorrent')}
           </Button>
         </SecondaryActions>
+
+        {isSeries && (
+          <TracksDialog
+            open={tracksOpen}
+            onClose={() => setTracksOpen(false)}
+            hash={hash}
+            episodeId={(resumeEpisode || firstEpisode).id}
+            tracks={tracks}
+            onSaved={setTracks}
+          />
+        )}
       </>
     )
   },
