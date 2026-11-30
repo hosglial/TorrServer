@@ -174,7 +174,8 @@ export function parseSizeToBytes(sizeStr) {
 // First letter or digit, for poster placeholders (skips brackets of release-group tags).
 export const initialOf = text => ((text || '').match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase()
 
-// Link that opens a playlist in the external player: VLC on iPhone/iPad, IINA on macOS.
+// Link that opens a playlist in the external player: zFuse (when chosen in the settings) or VLC
+// on iPhone/iPad, IINA on macOS.
 // null elsewhere (the page plays in the browser or downloads the playlist instead).
 // mpv options of the audio and subtitle choice of a series (TorrServer /tracks/{hash}).
 // mpv numbers tracks of each kind from 1 in file order, like the choice's index.
@@ -186,8 +187,20 @@ const mpvTrackOptions = tracks => {
   return options.map(([name, value]) => `&mpv_${name}=${value}`).join('')
 }
 
+// zFuse deep link (splive:// is the app's URL scheme).
+export const zfuseLink = absoluteUrl => `splive://play?url=${encodeURIComponent(absoluteUrl)}`
+
+const isZfuseUsed = () => {
+  try {
+    return JSON.parse(localStorage.getItem('isZfuseUsed')) ?? false
+  } catch {
+    return false
+  }
+}
+
 export const externalPlayerLink = (absoluteUrl, tracks) => {
   const { isMac, isIOS } = detectApplePlatform()
+  if (isIOS && isZfuseUsed()) return zfuseLink(absoluteUrl)
   if (isIOS) return `vlc-x-callback://x-callback-url/stream?url=${encodeURIComponent(absoluteUrl)}`
   if (isMac) return `iina://weblink?url=${encodeURIComponent(absoluteUrl)}${mpvTrackOptions(tracks)}`
   return null

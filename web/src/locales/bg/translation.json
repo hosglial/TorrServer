@@ -340,6 +340,8 @@
     "UseInfuseHint": "Добави бутон към Infuse плеъра за списъка с торенти",
     "UseSenPlayer": "Подкана за отваряне на видео в SenPlayer",
     "UseSenPlayerHint": "Добави бутон към SenPlayer за списъка с торенти",
+    "UseZfuse": "Suggest opening videos in zFuse",
+    "UseZfuseHint": "Add a zFuse button to the torrent content list. On iPhone and iPad the Player and Continue buttons open zFuse instead of VLC",
     "UseVLC": "Подкана за отваряне на видео във VLC",
     "UseVLCDesktopHintPrefix": "На компютър е необходим",
     "UseVLCHint": "Добави бутон към VLC плеъра за списъка с торенти",

@@ -41,6 +41,7 @@ export default function SettingsDialog({ handleClose }) {
   )
   const [isInfuseUsed, setIsInfuseUsed] = useState(JSON.parse(localStorage.getItem('isInfuseUsed')) ?? false)
   const [isSenPlayerUsed, setIsSenPlayerUsed] = useState(JSON.parse(localStorage.getItem('isSenPlayerUsed')) ?? false)
+  const [isZfuseUsed, setIsZfuseUsed] = useState(JSON.parse(localStorage.getItem('isZfuseUsed')) ?? false)
   const [isIinaUsed, setIsIinaUsed] = useState(JSON.parse(localStorage.getItem('isIinaUsed')) ?? false)
   const [gstAvailable, setGstAvailable] = useState(false)
   const [wafDirty, setWAFDirty] = useState(false)
@@ -89,6 +90,7 @@ export default function SettingsDialog({ handleClose }) {
     localStorage.setItem('showQuickVlcButton', showQuickVlcButton)
     localStorage.setItem('isInfuseUsed', isInfuseUsed)
     localStorage.setItem('isSenPlayerUsed', isSenPlayerUsed)
+    localStorage.setItem('isZfuseUsed', isZfuseUsed)
     localStorage.setItem('isIinaUsed', isIinaUsed)
     notifyPlayerSettingsChanged()
   }
@@ -253,6 +255,8 @@ export default function SettingsDialog({ handleClose }) {
                   setIsInfuseUsed={setIsInfuseUsed}
                   isSenPlayerUsed={isSenPlayerUsed}
                   setIsSenPlayerUsed={setIsSenPlayerUsed}
+                  isZfuseUsed={isZfuseUsed}
+                  setIsZfuseUsed={setIsZfuseUsed}
                   isIinaUsed={isIinaUsed}
                   setIsIinaUsed={setIsIinaUsed}
                 />

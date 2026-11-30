@@ -13,6 +13,8 @@ export default function MobileAppSettings({
   setIsInfuseUsed,
   isSenPlayerUsed,
   setIsSenPlayerUsed,
+  isZfuseUsed,
+  setIsZfuseUsed,
   isIinaUsed,
   setIsIinaUsed,
 }) {
@@ -83,6 +85,16 @@ export default function MobileAppSettings({
               labelPlacement='start'
             />
             <FormHelperText margin='none'>{t('SettingsDialog.UseSenPlayerHint')}</FormHelperText>
+          </>
+        )}
+        {isApple && (
+          <>
+            <FormControlLabel
+              control={<Switch checked={isZfuseUsed} onChange={() => setIsZfuseUsed(prev => !prev)} color='secondary' />}
+              label={t('SettingsDialog.UseZfuse')}
+              labelPlacement='start'
+            />
+            <FormHelperText margin='none'>{t('SettingsDialog.UseZfuseHint')}</FormHelperText>
           </>
         )}
         {isMac && (

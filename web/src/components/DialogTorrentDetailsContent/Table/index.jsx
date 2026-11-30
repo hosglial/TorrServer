@@ -1,6 +1,6 @@
 import { streamHost } from 'utils/Hosts'
 import isEqual from 'lodash/isEqual'
-import { humanizeSize, detectStandaloneApp, isMacOS, isAppleDevice } from 'utils/Utils'
+import { humanizeSize, detectStandaloneApp, isMacOS, isAppleDevice, zfuseLink } from 'utils/Utils'
 import ptt from 'parse-torrent-title'
 
 import { episodeTitle, getEpisodes } from '../TorrentFunctions/episodes'
@@ -59,13 +59,14 @@ const Table = memo(
     const isVlcUsed = JSON.parse(localStorage.getItem('isVlcUsed')) ?? false
     const isInfuseUsed = JSON.parse(localStorage.getItem('isInfuseUsed')) ?? false
     const isSenPlayerUsed = JSON.parse(localStorage.getItem('isSenPlayerUsed')) ?? false
+    const isZfuseUsed = JSON.parse(localStorage.getItem('isZfuseUsed')) ?? false
     const isIinaUsed = JSON.parse(localStorage.getItem('isIinaUsed')) ?? false
     const isStandalone = detectStandaloneApp()
     const isMac = isMacOS()
     const isApple = isAppleDevice()
     const shouldShowOpenLink =
       !isStandalone ||
-      (!(isApple && isInfuseUsed) && !(isApple && isSenPlayerUsed) && !isVlcUsed && !(isMac && isIinaUsed))
+      (!(isApple && isInfuseUsed) && !(isApple && isSenPlayerUsed) && !(isApple && isZfuseUsed) && !isVlcUsed && !(isMac && isIinaUsed))
 
     return !playableFileList?.length ? (
       'No playable files in this torrent'
@@ -94,6 +95,7 @@ const Table = memo(
               const fullLink = externalLink(link, mediaBase)
               const infuseLink = `infuse://x-callback-url/play?url=${encodeURIComponent(fullLink)}`
               const senPlayerLink = `senplayer://x-callback-url/play?url=${encodeURIComponent(fullLink)}`
+              const zfuseFileLink = zfuseLink(fullLink)
               const iinaLink = `iina://weblink?url=${encodeURIComponent(fullLink)}`
 
               return (
@@ -121,6 +123,13 @@ const Table = memo(
                           <a style={{ textDecoration: 'none' }} href={senPlayerLink}>
                             <Button style={{ width: '100%' }} variant='outlined' color='primary' size='small'>
                               {t('SenPlayer')}
+                            </Button>
+                          </a>
+                        )}
+                        {isApple && isZfuseUsed && (
+                          <a style={{ textDecoration: 'none' }} href={zfuseFileLink}>
+                            <Button style={{ width: '100%' }} variant='outlined' color='primary' size='small'>
+                              zFuse
                             </Button>
                           </a>
                         )}
@@ -189,6 +198,7 @@ const Table = memo(
             const fullLink = externalLink(link, mediaBase)
             const infuseLink = `infuse://x-callback-url/play?url=${encodeURIComponent(fullLink)}`
             const senPlayerLink = `senplayer://x-callback-url/play?url=${encodeURIComponent(fullLink)}`
+            const zfuseFileLink = zfuseLink(fullLink)
             const iinaLink = `iina://weblink?url=${encodeURIComponent(fullLink)}`
 
             return (
@@ -238,6 +248,13 @@ const Table = memo(
                       </a>
                     )}
 
+                    {isApple && isZfuseUsed && (
+                      <a style={{ textDecoration: 'none' }} href={zfuseFileLink}>
+                        <Button style={{ width: '100%' }} variant='outlined' color='primary' size='small'>
+                          zFuse
+                        </Button>
+                      </a>
+                    )}
                     {isVlcUsed && (
                       <a style={{ textDecoration: 'none' }} href={`vlc://${fullLink}`}>
                         <Button style={{ width: '100%' }} variant='outlined' color='primary' size='small'>
