@@ -205,3 +205,23 @@ export const externalPlayerLink = (absoluteUrl, tracks) => {
   if (isMac) return `iina://weblink?url=${encodeURIComponent(absoluteUrl)}${mpvTrackOptions(tracks)}`
   return null
 }
+
+// zFuse on iOS only lists an M3U playlist opened by a link and plays nothing, so it gets the
+// playlist's first file: the one the playlist starts from (index, fromlast).
+const firstPlaylistFile = async playlistUrl => {
+  const response = await fetch(playlistUrl)
+  const text = await response.text()
+  return text
+    .split('\n')
+    .map(line => line.trim())
+    .find(line => /^https?:\/\//.test(line))
+}
+
+// Opens a playlist (or a file) in the external player of externalPlayerLink.
+export const openInExternalPlayer = async (absoluteUrl, tracks) => {
+  let url = absoluteUrl
+  if (detectApplePlatform().isIOS && isZfuseUsed() && /[?&]m3u(&|$)/.test(url)) {
+    url = (await firstPlaylistFile(url)) || url
+  }
+  window.location.href = externalPlayerLink(url, tracks)
+}

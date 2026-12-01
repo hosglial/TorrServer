@@ -17,7 +17,7 @@ import {
 import ptt from 'parse-torrent-title'
 import { useTranslation } from 'react-i18next'
 import { externalLink, useExternalMediaBase } from 'utils/MediaBase'
-import { externalPlayerLink } from 'utils/Utils'
+import { externalPlayerLink, openInExternalPlayer } from 'utils/Utils'
 import { loadSeriesTracks } from 'utils/SeriesTracks'
 
 import { episodeLabel, getEpisodes, resumePosition } from './episodes'
@@ -43,6 +43,12 @@ const TorrentFunctions = memo(
     // IINA also gets the series' audio and subtitle choice.
     const launchLink = link => externalPlayerLink(externalLink(link, mediaBase).href, tracks) || link
     const hasExternalPlayer = !!externalPlayerLink('')
+    // zFuse gets the playlist's first file, which needs the playlist loaded first.
+    const onLaunch = link => event => {
+      if (!hasExternalPlayer) return
+      event.preventDefault()
+      openInExternalPlayer(externalLink(link, mediaBase).href, tracks)
+    }
 
     const episodes = useMemo(() => getEpisodes(playableFileList), [playableFileList])
     const isSeries = episodes.length > 1
@@ -76,25 +82,43 @@ const TorrentFunctions = memo(
             <ContinueButtons>
               {resumeEpisode ? (
                 <>
-                  <ContinueButton as='a' primary href={launchLink(playlistFrom(resumeEpisode.id))}>
+                  <ContinueButton
+                    as='a'
+                    primary
+                    href={launchLink(playlistFrom(resumeEpisode.id))}
+                    onClick={onLaunch(playlistFrom(resumeEpisode.id))}
+                  >
                     <PlayArrowIcon />
                     <span>{t('Continue')}</span>
                     <span className='episode'>{episodeLabel(resumeEpisode)}</span>
                   </ContinueButton>
                   {nextEpisode && (
-                    <ContinueButton as='a' href={launchLink(playlistFrom(nextEpisode.id))}>
+                    <ContinueButton
+                      as='a'
+                      href={launchLink(playlistFrom(nextEpisode.id))}
+                      onClick={onLaunch(playlistFrom(nextEpisode.id))}
+                    >
                       <SkipNextIcon />
                       <span>{t('NextEpisode')}</span>
                       <span className='episode'>{episodeLabel(nextEpisode)}</span>
                     </ContinueButton>
                   )}
-                  <ContinueButton as='a' href={launchLink(playlistFrom(firstEpisode.id))}>
+                  <ContinueButton
+                    as='a'
+                    href={launchLink(playlistFrom(firstEpisode.id))}
+                    onClick={onLaunch(playlistFrom(firstEpisode.id))}
+                  >
                     <ReplayIcon />
                     <span>{t('StartOver')}</span>
                   </ContinueButton>
                 </>
               ) : (
-                <ContinueButton as='a' primary href={launchLink(playlistFrom(firstEpisode.id))}>
+                <ContinueButton
+                  as='a'
+                  primary
+                  href={launchLink(playlistFrom(firstEpisode.id))}
+                  onClick={onLaunch(playlistFrom(firstEpisode.id))}
+                >
                   <PlayArrowIcon />
                   <span>{t('StartWatching')}</span>
                   <span className='episode'>{episodeLabel(firstEpisode)}</span>
@@ -120,7 +144,7 @@ const TorrentFunctions = memo(
           hasExternalPlayer && (
             <ContinueBlock>
               <ContinueButtons>
-                <ContinueButton as='a' primary href={launchLink(fullPlaylistLink)}>
+                <ContinueButton as='a' primary href={launchLink(fullPlaylistLink)} onClick={onLaunch(fullPlaylistLink)}>
                   <LaunchIcon />
                   <span>{t('OpenInPlayer')}</span>
                 </ContinueButton>

@@ -13,6 +13,7 @@ import {
 } from '@material-ui/icons'
 import {
   externalPlayerLink,
+  openInExternalPlayer,
   getPeerString,
   humanizeSize,
   humanizeSpeed,
@@ -264,7 +265,7 @@ const Torrent = ({ torrent, viewed }) => {
   // IINA gets the series' audio and subtitle choice with the playlist.
   const openInPlayer = async url => {
     const tracks = await loadSeriesTracks(hash)
-    window.location.href = externalPlayerLink(url, tracks)
+    await openInExternalPlayer(url, tracks)
   }
 
   const detailedInfoDialogRef = useOnStandaloneAppOutsideClick(closeDetailedInfo)
