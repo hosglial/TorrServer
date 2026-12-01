@@ -187,8 +187,8 @@ const mpvTrackOptions = tracks => {
   return options.map(([name, value]) => `&mpv_${name}=${value}`).join('')
 }
 
-// zFuse deep link (splive:// is the app's URL scheme).
-export const zfuseLink = absoluteUrl => `splive://play?url=${encodeURIComponent(absoluteUrl)}`
+// zFuse deep link: its splive:// scheme followed by the plain, unencoded URL.
+export const zfuseLink = absoluteUrl => `splive://${absoluteUrl}`
 
 const isZfuseUsed = () => {
   try {
